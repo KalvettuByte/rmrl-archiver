@@ -1,0 +1,23 @@
+# Python & Virtual Environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# Large / Temporary / Test files
+books/
+*.pdf
+*.pdf.test_*
+test_img2pdf_opt.pdf
+
+# Sensitive Credentials / Scratch scripts
+test_auth.py
+test_flight_book1.py
+inspect_rmrl.py
+check_state_manifest.py
+check_optimization_and_live.py
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+*.swp

@@ -1,0 +1,2144 @@
+{
+  "total_sampled": 100,
+  "era_distribution": {
+    "Era 1: 1-Bit Monochrome / Microfilm": 3,
+    "Era 4: Modern High-Res Color Scan (24-bit RGB)": 85,
+    "Era 2: Archival Grayscale / Sepia": 2,
+    "Era 3: Archival Wavelet (JPEG 2000)": 10
+  },
+  "books": [
+    {
+      "filename": "The_Satyashodhak_and_Ganesh_Mela_in_Maharashtra_Sharmila_Rege.pdf",
+      "size_mb": 0.78,
+      "pages": 18,
+      "filters": [
+        "/CCITTFaxDecode"
+      ],
+      "bit_depths": [
+        1
+      ],
+      "color_spaces": [
+        "/DeviceGray"
+      ],
+      "max_resolution": [
+        2550,
+        3507
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 1: 1-Bit Monochrome / Microfilm"
+    },
+    {
+      "filename": "Communists And India's Freedom Struggle.pdf",
+      "size_mb": 2.78,
+      "pages": 53,
+      "filters": [
+        "/DCTDecode",
+        "/JBIG2Decode"
+      ],
+      "bit_depths": [
+        1,
+        8
+      ],
+      "color_spaces": [
+        "/DeviceGray",
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        3401,
+        5432
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Philosophy -Ranganayakamma.pdf",
+      "size_mb": 4.7,
+      "pages": 320,
+      "filters": [
+        "/DCTDecode",
+        "/JBIG2Decode"
+      ],
+      "bit_depths": [
+        1,
+        8
+      ],
+      "color_spaces": [
+        "/DeviceGray"
+      ],
+      "max_resolution": [
+        3896,
+        5786
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 2: Archival Grayscale / Sepia"
+    },
+    {
+      "filename": "India _Early History - William Hunter.pdf",
+      "size_mb": 6.04,
+      "pages": 99,
+      "filters": [
+        "/JPXDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        2566,
+        4201
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": false,
+      "classification_era": "Era 3: Archival Wavelet (JPEG 2000)"
+    },
+    {
+      "filename": "Studies in Ancient Hindu Polity By Narendranath Nath Law.pdf",
+      "size_mb": 7.31,
+      "pages": 256,
+      "filters": [
+        "/JBIG2Decode",
+        "/JPXDecode"
+      ],
+      "bit_depths": [
+        1,
+        8
+      ],
+      "color_spaces": [
+        "/DeviceGray",
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        2978,
+        4386
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": false,
+      "classification_era": "Era 3: Archival Wavelet (JPEG 2000)"
+    },
+    {
+      "filename": "The Kama Sutra of Vatsyayana.pdf",
+      "size_mb": 8.32,
+      "pages": 216,
+      "filters": [
+        "/JPXDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        2038,
+        3265
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": false,
+      "classification_era": "Era 3: Archival Wavelet (JPEG 2000)"
+    },
+    {
+      "filename": "Pramanavarttika -Dharmakirti.pdf",
+      "size_mb": 9.12,
+      "pages": 505,
+      "filters": [
+        "/CCITTFaxDecode"
+      ],
+      "bit_depths": [
+        1
+      ],
+      "color_spaces": [
+        "/DeviceGray"
+      ],
+      "max_resolution": [
+        2190,
+        2754
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 1: 1-Bit Monochrome / Microfilm"
+    },
+    {
+      "filename": "Zaika, Kashmiri Pandit Cuisine.pdf",
+      "size_mb": 10.02,
+      "pages": 87,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        1222,
+        1280
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Endangered_Animals_Tell_Me_Why_127_Manorama_Tell_Me_Why_127,_2017.pdf",
+      "size_mb": 10.76,
+      "pages": 98,
+      "filters": [
+        "/DCTDecode",
+        "/FlateDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        1515,
+        2119
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": true,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Paurava and Alexander.pdf",
+      "size_mb": 11.56,
+      "pages": 36,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        1235,
+        1660
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "The_Buddha_Nature_A_Study_of_the_Tathagatagarbha_and_Alayavijnana.pdf",
+      "size_mb": 12.38,
+      "pages": 356,
+      "filters": [
+        "/JBIG2Decode",
+        "/JPXDecode"
+      ],
+      "bit_depths": [
+        1,
+        8
+      ],
+      "color_spaces": [
+        "/DeviceGray",
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        2593,
+        4352
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": true,
+      "classification_era": "Era 3: Archival Wavelet (JPEG 2000)"
+    },
+    {
+      "filename": "రాముడికి_సీత_ఏమవుతుంది_ఆరుద్ర.pdf",
+      "size_mb": 13.16,
+      "pages": 61,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "pikepdf.Array([ \"/CalRGB\", {\n  \"/Gamma\": [ Decimal('2.2'), Decimal('2.2'), Decimal('2.2') ],\n  \"/Matrix\": [ Decimal('0.4124'), Decimal('0.2126'), Decimal('0.0193'), Decimal('0.3576'), Decimal('0.7152'), Decimal('0.1192'), Decimal('0.1805'), Decimal('0.0722'), Decimal('0.9506') ],\n  \"/WhitePoint\": [ Decimal('0.9505'), 1, Decimal('1.0891') ]\n} ])"
+      ],
+      "max_resolution": [
+        1686,
+        1346
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Molecular_diffraction_of_light_By_Chandrashekara_Venkata_Raman.pdf",
+      "size_mb": 13.62,
+      "pages": 122,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        850,
+        1378
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Builders of Modern India -KB Hedgewar.pdf",
+      "size_mb": 14.26,
+      "pages": 250,
+      "filters": [
+        "/JPXDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        2659,
+        4226
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 3: Archival Wavelet (JPEG 2000)"
+    },
+    {
+      "filename": "100_Great_Painters_Tell_Me_Why_#53_Manorama_Tell_Me_Why_53,_2011.pdf",
+      "size_mb": 14.91,
+      "pages": 99,
+      "filters": [
+        "/DCTDecode",
+        "/FlateDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        1489,
+        2115
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": true,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "The Book of Shiva -Namita Gokhale.pdf",
+      "size_mb": 15.97,
+      "pages": 141,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        824,
+        1242
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Our_Rivers_Tell_Me_Why_#108_Manorama_Tell_Me_Why_108,_2015_9bf1.pdf",
+      "size_mb": 17.15,
+      "pages": 98,
+      "filters": [
+        "/DCTDecode",
+        "/FlateDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        1495,
+        2116
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": true,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Aparoksanubhuti_ Self-Realization -Adi Shankara.pdf",
+      "size_mb": 17.88,
+      "pages": 92,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        1209,
+        1758
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "The_Mahabharata_Romesh_C._Dutt.pdf",
+      "size_mb": 18.85,
+      "pages": 204,
+      "filters": [
+        "/CCITTFaxDecode",
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        1,
+        8
+      ],
+      "color_spaces": [
+        "/DeviceGray",
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        1686,
+        2618
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Vr̥ndāvana_dhāma_Ki_Jaya!_A_Pictorial_Guide_to_the_Land_of_Kr̥ṣṇa (2).pdf",
+      "size_mb": 20.0,
+      "pages": 108,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        976,
+        1551
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Man's Search for Meaning -Viktor Frankl.pdf",
+      "size_mb": 21.32,
+      "pages": 121,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        861,
+        1463
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Ancient and Medieval History of Andhra Pradesh -PR Rao.pdf",
+      "size_mb": 22.22,
+      "pages": 122,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        937,
+        1531
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Philosophy of Love, A Partial Summming-Up -Irving Singer.pdf",
+      "size_mb": 22.93,
+      "pages": 150,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        905,
+        1421
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Heroic_Telangana__Reminiscences_&_Experiences_Ravi_Narayan_Reddy.pdf",
+      "size_mb": 23.67,
+      "pages": 108,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        848,
+        1435
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Fairy Tales from India.pdf",
+      "size_mb": 24.61,
+      "pages": 104,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        1269,
+        1712
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "_Bhagavad_Gita__The_Scripture_Of_Mankind_By_Swami_Tapasyananda.pdf",
+      "size_mb": 25.92,
+      "pages": 474,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        596,
+        774
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Konark Sun Temple.pdf",
+      "size_mb": 26.79,
+      "pages": 108,
+      "filters": [
+        "/JPXDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        2358,
+        4646
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 3: Archival Wavelet (JPEG 2000)"
+    },
+    {
+      "filename": "Sri Ramanuja Gita Bhasya.pdf",
+      "size_mb": 27.83,
+      "pages": 634,
+      "filters": [
+        "/DCTDecode",
+        "/JBIG2Decode"
+      ],
+      "bit_depths": [
+        1,
+        8
+      ],
+      "color_spaces": [
+        "/DeviceGray",
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        3203,
+        4828
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Train to Pakistan -Khushwant Singh.pdf",
+      "size_mb": 28.79,
+      "pages": 191,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        722,
+        1213
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "The Bungler -Tripuraneni Gopichand.pdf",
+      "size_mb": 30.02,
+      "pages": 203,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        860,
+        1337
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "The Exercise of Freedom_ An Introduction to Dalit Writing.pdf",
+      "size_mb": 30.95,
+      "pages": 187,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        935,
+        1491
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "The Flame of Attention -Jiddu Krishnamurti.pdf",
+      "size_mb": 31.71,
+      "pages": 115,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        1330,
+        1991
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Marshalling_the_past_ancient_India_and_its_modern_Nayanjot_Lahiri.pdf",
+      "size_mb": 32.63,
+      "pages": 470,
+      "filters": [
+        "/JPXDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        2817,
+        4521
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 3: Archival Wavelet (JPEG 2000)"
+    },
+    {
+      "filename": "Gender and Story in South India.pdf",
+      "size_mb": 33.76,
+      "pages": 166,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        1037,
+        1583
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Why I am not a Hindu -Kancha Ilaiah (2).pdf",
+      "size_mb": 34.93,
+      "pages": 182,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        924,
+        1469
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Ancient India -Makkhan Lal.pdf",
+      "size_mb": 35.58,
+      "pages": 265,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceGray",
+        "<pikepdf.Array([ \"/ICCBased\", pikepdf.Stream(owner=<...>, data=b'\\x00\\x00\\n\\x10\\x00\\x00\\x00\\x00\\x02\\x10\\x00\\x00mntrRGB '..., {\n  \"/Alternate\": \"/DeviceRGB\",\n  \"/Filter\": \"/FlateDecode\",\n  \"/Length\": 2329,\n  \"/N\": 3\n}) ])>"
+      ],
+      "max_resolution": [
+        1284,
+        1978
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Voice_And_Memory_G_N_Devy_2011_Orient_Black_Swan_acc7e24a72bf5c.pdf",
+      "size_mb": 36.48,
+      "pages": 367,
+      "filters": [
+        "/JPXDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        3131,
+        5058
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 3: Archival Wavelet (JPEG 2000)"
+    },
+    {
+      "filename": "Our Films Their Films -Satyajit Ray.pdf",
+      "size_mb": 37.8,
+      "pages": 232,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        909,
+        1495
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Images_of_Eternity__Concepts_of_God_in_Five_Religious_Traditions.pdf",
+      "size_mb": 38.66,
+      "pages": 211,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        886,
+        1443
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Black Milk, Saadat Hasan Manto.pdf",
+      "size_mb": 39.76,
+      "pages": 195,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        907,
+        1435
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Foreign Influence in Ancient India -RA Jairazbhoy.pdf",
+      "size_mb": 40.87,
+      "pages": 215,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        991,
+        1559
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "The Walking Shiva of Varanasi -VVB Rama Rao.pdf",
+      "size_mb": 41.75,
+      "pages": 196,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        947,
+        1491
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Hampi Ruins by A.H. Longhurst.pdf",
+      "size_mb": 42.54,
+      "pages": 157,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "<pikepdf.Array([ \"/ICCBased\", pikepdf.Stream(owner=<...>, data=b'\\x00\\x00\\x0cHLino\\x02\\x10\\x00\\x00mntrRGB '..., {\n  \"/Filter\": \"/FlateDecode\",\n  \"/Length\": 2596,\n  \"/N\": 3\n}) ])>"
+      ],
+      "max_resolution": [
+        3129,
+        2550
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": true,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Love Stories From the Raj -Pran Nevile.pdf",
+      "size_mb": 43.64,
+      "pages": 212,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        844,
+        1359
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Shutter Island -Dennis Lehane.pdf",
+      "size_mb": 45.0,
+      "pages": 399,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceGray",
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        1220,
+        1977
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Gods of Angkor -Arthur M Sackler (2).pdf",
+      "size_mb": 46.24,
+      "pages": 164,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        1265,
+        2072
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Devi -The Bandit Queen.pdf",
+      "size_mb": 46.9,
+      "pages": 266,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        960,
+        1524
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Bharathipura -Anantha Murthy UR.pdf",
+      "size_mb": 48.34,
+      "pages": 242,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        900,
+        1471
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Polluting_Sacred_Faith_—_A_Study_on_Communalism_and_Violence.pdf",
+      "size_mb": 49.73,
+      "pages": 281,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        912,
+        1485
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Tales Told By Mystics _- Manoj Das.pdf",
+      "size_mb": 50.62,
+      "pages": 319,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        960,
+        1512
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Schopenhauer and Indian Philosophy (2).pdf",
+      "size_mb": 51.58,
+      "pages": 332,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        943,
+        1586
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "A_concise_history_of_South_India_issues_and_Noboru_Karashima_First.pdf",
+      "size_mb": 52.6,
+      "pages": 416,
+      "filters": [
+        "/CCITTFaxDecode"
+      ],
+      "bit_depths": [
+        1
+      ],
+      "color_spaces": [
+        "/DeviceGray"
+      ],
+      "max_resolution": [
+        2152,
+        3035
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 1: 1-Bit Monochrome / Microfilm"
+    },
+    {
+      "filename": "The Story of Manu -Allasani Peddana.pdf",
+      "size_mb": 53.55,
+      "pages": 654,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        914,
+        1398
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "The Social Dimensions of Early Buddhism - Uma Chakravarti.pdf",
+      "size_mb": 54.39,
+      "pages": 258,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        873,
+        1450
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Sex_and_the_Family_in_Colonial_India_The_Making_of_Empire_Durba.pdf",
+      "size_mb": 55.66,
+      "pages": 146,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceGray"
+      ],
+      "max_resolution": [
+        2355,
+        1679
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": false,
+      "classification_era": "Era 2: Archival Grayscale / Sepia"
+    },
+    {
+      "filename": "Social_Consciousness_in_Jainism_Shugan_C_Jain_and_Prakash_C_Jain (2).pdf",
+      "size_mb": 56.88,
+      "pages": 294,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        946,
+        1520
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Dictionary of Mind, Matter & Morals -Bertrand Russell.pdf",
+      "size_mb": 57.73,
+      "pages": 323,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        920,
+        1382
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Forts of India -Amrit Verma.pdf",
+      "size_mb": 58.78,
+      "pages": 178,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        1213,
+        1641
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Kerala,_Society_and_Politics,_An_Historical_Survey_E_M_S_Namboodripad.pdf",
+      "size_mb": 60.06,
+      "pages": 249,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        838,
+        1459
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "The_Rise_of_Muslim_Power_in_Gujarat__A_History_of_Gujarat_from_1298.pdf",
+      "size_mb": 60.89,
+      "pages": 267,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        889,
+        1474
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Trade and Traders in Western India, A.D. 100-1300 -VK Jain.pdf",
+      "size_mb": 61.63,
+      "pages": 327,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        939,
+        1527
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Plain Tales From the Raj, Images of British India in the.pdf",
+      "size_mb": 62.72,
+      "pages": 268,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        944,
+        1525
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Namdeo Dhasal, Poet of the Underworld -Poems 1972-2006.pdf",
+      "size_mb": 64.35,
+      "pages": 178,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        2760,
+        2944
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Mao Tse Tung -Stuart Schram.pdf",
+      "size_mb": 65.6,
+      "pages": 392,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        756,
+        1245
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "The_Jaina_Sources_of_the_History_of_Ancient_India_100_BC_AD_900.pdf",
+      "size_mb": 66.56,
+      "pages": 337,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        850,
+        1464
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Birds of India.pdf",
+      "size_mb": 67.95,
+      "pages": 195,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        925,
+        1494
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Ayurveda, Life, Health & Longevity -Robert E. Svoboda.pdf",
+      "size_mb": 69.29,
+      "pages": 345,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        890,
+        1365
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Meditation and other spiritual disciplines.pdf",
+      "size_mb": 70.23,
+      "pages": 186,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        1782,
+        2691
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "An Atlas of India.pdf",
+      "size_mb": 71.17,
+      "pages": 193,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        1586,
+        2307
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "The Mughal Empire -John F. Richards.pdf",
+      "size_mb": 72.68,
+      "pages": 340,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        870,
+        1436
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Hindu Myths - Wendy Doniger O'Flaherty.pdf",
+      "size_mb": 74.35,
+      "pages": 363,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        848,
+        1375
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Clarinda- A Historical Novel -A. Madhaviah.pdf",
+      "size_mb": 75.77,
+      "pages": 385,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        951,
+        1565
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "philosophyofbaru0007unse_2.pdf",
+      "size_mb": 76.74,
+      "pages": 343,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        1048,
+        1602
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Feeding_the_Baniya__Peasants_and_Usurers_in_Western_India_David.pdf",
+      "size_mb": 77.81,
+      "pages": 391,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        902,
+        1477
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Buddha -Osho.pdf",
+      "size_mb": 78.88,
+      "pages": 151,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        1887,
+        2603
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Ancient Judicial  System of India -Gokulesh Sharma.pdf",
+      "size_mb": 80.38,
+      "pages": 217,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceGray",
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        1556,
+        2437
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Man-Eaters of Kumaon_-Jim Corbett.pdf",
+      "size_mb": 81.82,
+      "pages": 235,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        1282,
+        2089
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Lucknow Fire of Grace - Amaresh Misra.pdf",
+      "size_mb": 83.52,
+      "pages": 407,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        917,
+        1479
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Bruce Lee, The Evolution of a Martial Artist -Tommy Gong.pdf",
+      "size_mb": 85.48,
+      "pages": 272,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        1485,
+        1949
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "GTA, San Andreas.pdf",
+      "size_mb": 87.75,
+      "pages": 280,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        1252,
+        1609
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "India, History and Treasures of Ancient Civilization -Ma.pdf",
+      "size_mb": 89.84,
+      "pages": 215,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        1515,
+        1674
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "The Book of Indian Animals -Stanley Henry Prater.pdf",
+      "size_mb": 92.13,
+      "pages": 436,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        952,
+        1517
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Early Cola Architecture & Sculpture -Douglas Barrett.pdf",
+      "size_mb": 94.83,
+      "pages": 250,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        1641,
+        2142
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "The Village Gods of South India -Henry Whitehead.pdf",
+      "size_mb": 97.53,
+      "pages": 194,
+      "filters": [
+        "/DCTDecode",
+        "/FlateDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceGray",
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        1289,
+        1986
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": true,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Tulu English Dictionary.pdf",
+      "size_mb": 101.81,
+      "pages": 257,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        1466,
+        2330
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Origin_and_Early_History_of_Śaivism_in_South_India_C_V_Narayana.pdf",
+      "size_mb": 105.61,
+      "pages": 504,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        1046,
+        1576
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Clothing Matters, Dress and Identity in India -Emma Tarlo.pdf",
+      "size_mb": 110.39,
+      "pages": 385,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        1266,
+        1728
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Hindu Names for Boys -Maneka Gandhi.pdf",
+      "size_mb": 114.8,
+      "pages": 448,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        917,
+        1478
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Dravidian Studies -M.B. Emaneau.pdf",
+      "size_mb": 119.22,
+      "pages": 503,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        1046,
+        1630
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "The_Secret_Of_Karma_Yoga_Jayadayal_Goyandka.pdf",
+      "size_mb": 122.76,
+      "pages": 244,
+      "filters": [
+        "/CCITTFaxDecode",
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        1,
+        8
+      ],
+      "color_spaces": [
+        "/DeviceGray",
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        3264,
+        5254
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Philosophies Of India -Heinrich Zimmer.pdf",
+      "size_mb": 126.04,
+      "pages": 724,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        905,
+        1474
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "_Hanumān_in_the_Rāmāyaṇa_of_Vālmīki_and_the_Rāmacaritamānasa.pdf",
+      "size_mb": 133.04,
+      "pages": 177,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        2620,
+        4100
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "The_Oxford_Handbook_of_Indian_Foreign_Policy_Oxford_David_M_Malone.pdf",
+      "size_mb": 138.64,
+      "pages": 767,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceGray",
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        1984,
+        2945
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "One Hundred Years of Solitude -Gabriel Garcia Marquez.pdf",
+      "size_mb": 146.28,
+      "pages": 468,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        1466,
+        2149
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Vaginal Surgery -Neerja Goel & Shalini Rajaram.pdf",
+      "size_mb": 156.0,
+      "pages": 486,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        1416,
+        1912
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "India Mortgaged -Nagireddy Tarimela.pdf",
+      "size_mb": 166.57,
+      "pages": 300,
+      "filters": [
+        "/JPXDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceGray"
+      ],
+      "max_resolution": [
+        3511,
+        2496
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": true,
+      "classification_era": "Era 3: Archival Wavelet (JPEG 2000)"
+    },
+    {
+      "filename": "Law_of_Evidence_Indian_Evidence_Act_Ratanlal_&_Dhirajlal_20,_2004.pdf",
+      "size_mb": 174.13,
+      "pages": 1721,
+      "filters": [
+        "/JPXDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        2962,
+        4284
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 3: Archival Wavelet (JPEG 2000)"
+    },
+    {
+      "filename": "CaveTemples.pdf",
+      "size_mb": 192.43,
+      "pages": 760,
+      "filters": [
+        "/DCTDecode",
+        "/FlateDecode",
+        "/JBIG2Decode"
+      ],
+      "bit_depths": [
+        1,
+        8
+      ],
+      "color_spaces": [
+        "/DeviceGray",
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        2003,
+        3053
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": true,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "The_Illustrated_Ramayana,_The_Timeless_Love_of_Duty_Love_and_Redemption.pdf",
+      "size_mb": 214.86,
+      "pages": 394,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        1618,
+        1920
+      ],
+      "has_ocr_text": false,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    },
+    {
+      "filename": "Jawaharlal Nehru - An Autobiography.pdf",
+      "size_mb": 239.73,
+      "pages": 647,
+      "filters": [
+        "/DCTDecode"
+      ],
+      "bit_depths": [
+        8
+      ],
+      "color_spaces": [
+        "/DeviceRGB"
+      ],
+      "max_resolution": [
+        1373,
+        2069
+      ],
+      "has_ocr_text": true,
+      "has_multi_filter": false,
+      "classification_era": "Era 4: Modern High-Res Color Scan (24-bit RGB)"
+    }
+  ]
+}
