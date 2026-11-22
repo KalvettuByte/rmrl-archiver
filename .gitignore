@@ -10,12 +10,20 @@ books/
 *.pdf.test_*
 test_img2pdf_opt.pdf
 
-# Sensitive Credentials / Scratch scripts
+# Sensitive Credentials / Scratch scripts / Cloud Configs
 test_auth.py
 test_flight_book1.py
 inspect_rmrl.py
 check_state_manifest.py
 check_optimization_and_live.py
+rclone.conf
+*.conf
+*.token
+*.json.tmp
+credentials.json
+token.json
+ia_upload_state.json
+upload_state.json
 
 # OS / Editor files
 .DS_Store

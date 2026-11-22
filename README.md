@@ -50,8 +50,7 @@ Instead of taking screenshots or using lossy PDF tools that destroy 150-year-old
 ---
 
 ## Quickstart
-This is tied to only rmrl.in and the code can be used only for this
-in case more books are upload,this many be helpful
+This pipeline is specifically built for rmrl.in public domain preservation:
 ```bash
 git clone https://github.com/KalvettuByte/rmrl-archiver.git
 cd rmrl-archiver
@@ -61,19 +60,27 @@ source .venv/bin/activate  # On Windows: .venv\Scripts\activate
 
 pip install requests img2pdf pikepdf internetarchive tqdm
 python download_rmrl.py --output-dir "/path/to/storage" --workers 8
+
+# Multi-threaded batch uploader to Internet Archive
+python upload_to_ia_parallel.py --workers 8 --limit 1000
 ```
 
 ---
 
-## Internet Archive Deposit
+## Internet Archive Deposit & Cloud Relay
 
 Every volume is uploaded to the **Internet Archive** with clean Dublin Core metadata:
 - **Collection:** `opensource` (Community Texts)
 - **Format:** `texts`
 - **Language:** `tam`
-- **Identifier:** `rmrl_XXXXX_YYYY` (the first 5 digits after rmrl_ are the position of the book ie. first book in first web page and so on with serial listing . The second 4 figit number is the year of the books original publication e.g. `rmrl_00001_1897` is the first book of the website,published in year 1897)
+- **Identifier:** `rmrl_XXXXX_YYYY` (the first 5 digits after rmrl_ are the sequential catalog position; the 4-digit number is the publication year, e.g. `rmrl_00001_1897`).
 - **Metadata:** Original Tamil book titles, authors, and publication years preserved.
-- **Download:** When users click download on Archive.org, they get the full original Tamil filename.
+- **Download:** When users download from Archive.org, they get the full original Tamil filename.
+
+### High-Throughput Cloud Relay Architecture
+Uploading 248.5 GB across transcontinental high-latency connections (~280 ms RTT to California) is accelerated using a two-stage relay:
+1. **Stage 1 (Local to Cloud Ingestion):** The assembled PDFs are synced to high-speed cloud storage via `rclone` with 16 parallel streams (`--transfers 16`), saturating local broadband line rates.
+2. **Stage 2 (Datacenter to IA S3 Deposit):** A cloud VM running in a US datacenter (Google Colab / GCP) executes `upload_to_ia_parallel.py` over a 10 Gbps peering link, depositing volumes into Internet Archive S3 at 35–50 MB/s with automatic retry and atomic state tracking (`ia_upload_state.json`).
 
 ---
 
