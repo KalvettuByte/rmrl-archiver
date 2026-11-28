@@ -193,6 +193,7 @@ def main():
     parser.add_argument("--state-file", default=DEFAULT_STATE_FILE, help="Path to state tracking JSON")
     parser.add_argument("--workers", type=int, default=4, help="Number of concurrent upload workers (default: 4)")
     parser.add_argument("--limit", type=int, default=None, help="Max number of books to upload in this run")
+    parser.add_argument("--reverse", action="store_true", help="Upload books in reverse order (from book 14191 backwards)")
     parser.add_argument("--dry-run", action="store_true", help="Perform test run without uploading")
     args = parser.parse_args()
 
@@ -226,6 +227,10 @@ def main():
         ia_id = item["ia_identifier"]
         if ia_id not in completed_ids:
             pending_items.append((idx, item))
+
+    if args.reverse:
+        pending_items = list(reversed(pending_items))
+        safe_print("[*] Direction: REVERSE (starting from newest/tail books backwards).")
 
     if args.limit:
         pending_items = pending_items[:args.limit]

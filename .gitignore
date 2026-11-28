@@ -29,3 +29,30 @@ upload_state.json
 .DS_Store
 Thumbs.db
 *.swp
+
+# Security & Private Cloud Infrastructure (Google Drive / Kaggle)
+audit/
+*.bak
+*.pre_extended.bak
+
+# Temporary / Scratch Audit JSON dumps
+ia_live_catalog_raw.json
+ia_live_items_renamed.json
+ia_rename_state.json
+*.tmp
+
+# Proactive Security & Credential Rules
+.env
+.env.*
+ia.ini
+*.key
+*.pem
+*.log
+
+# Personal Library Surveys & Local Machine Checkpoints
+rare_books_*.json
+full_census_*.json
+ambiguous_books_report.json
+optimization_state.json
+metadata_embed_state.json
+download_state.json
