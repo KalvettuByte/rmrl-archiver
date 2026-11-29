@@ -1,58 +1,37 @@
-# Python & Virtual Environments
-.venv/
-venv/
+# Python artifacts
 __pycache__/
 *.py[cod]
+*$py.class
+.venv/
+env/
+venv/
 
-# Large / Temporary / Test files
-books/
-*.pdf
-*.pdf.test_*
-test_img2pdf_opt.pdf
-
-# Sensitive Credentials / Scratch scripts / Cloud Configs
-test_auth.py
-test_flight_book1.py
-inspect_rmrl.py
-check_state_manifest.py
-check_optimization_and_live.py
-rclone.conf
-*.conf
-*.token
-*.json.tmp
-credentials.json
-token.json
-ia_upload_state.json
-upload_state.json
-
-# OS / Editor files
-.DS_Store
-Thumbs.db
-*.swp
-
-# Security & Private Cloud Infrastructure (Google Drive / Kaggle)
-audit/
-*.bak
-*.pre_extended.bak
-
-# Temporary / Scratch Audit JSON dumps
-ia_live_catalog_raw.json
-ia_live_items_renamed.json
-ia_rename_state.json
-*.tmp
-
-# Proactive Security & Credential Rules
+# Credentials & secrets
 .env
 .env.*
 ia.ini
 *.key
 *.pem
 *.log
+*.tmp
+*.bak
 
-# Personal Library Surveys & Local Machine Checkpoints
-rare_books_*.json
-full_census_*.json
-ambiguous_books_report.json
-optimization_state.json
-metadata_embed_state.json
-download_state.json
+# All JSON data & local state files (Zero JSON in repo)
+*.json
+*.json.bak
+*.json.*
+
+# Tests & test directories
+tests/
+test_*.py
+test_*
+check_*.py
+inspect_*.py
+find_*.py
+rename_to_*.py
+*.pdf
+
+# Local working directories
+audit/
+books/
+optimized/

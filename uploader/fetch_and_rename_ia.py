@@ -13,8 +13,12 @@ import json
 import internetarchive as ia
 
 # Add rmrl-tanglish
-sys.path.insert(0, r"G:\ai-vibecoding\rmrl-tanglish\src")
-from rmrl_tanglish import to_tanglish
+try:
+    from rmrl_tanglish import to_tanglish
+except ImportError:
+    # Safe fallback if rmrl_tanglish is not locally installed
+    def to_tanglish(text: str) -> str:
+        return text
 
 RAW_OUT = r"G:\ai-vibecoding\rmrl-downloader\ia_live_catalog_raw.json"
 RENAMED_OUT = r"G:\ai-vibecoding\rmrl-downloader\ia_live_items_renamed.json"

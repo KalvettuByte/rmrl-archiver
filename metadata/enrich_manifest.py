@@ -4,8 +4,12 @@ import os
 import sys
 
 # Add rmrl-tanglish src to path
-sys.path.insert(0, r"G:\ai-vibecoding\rmrl-tanglish\src")
-from rmrl_tanglish import to_tanglish
+try:
+    from rmrl_tanglish import to_tanglish
+except ImportError:
+    # Safe fallback if rmrl_tanglish is not locally installed
+    def to_tanglish(text: str) -> str:
+        return text
 
 def sanitize_filename(name):
     # Remove characters forbidden on Windows NTFS / Google Drive

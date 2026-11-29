@@ -9,7 +9,12 @@ import os
 import json
 import time
 import internetarchive as ia
-from rmrl_tanglish import to_tanglish
+try:
+    from rmrl_tanglish import to_tanglish
+except ImportError:
+    # Safe fallback if rmrl_tanglish is not locally installed
+    def to_tanglish(text: str) -> str:
+        return text
 
 OUTPUT_JSON = r"G:\ai-vibecoding\rmrl-downloader\ia_live_items_renamed.json"
 
