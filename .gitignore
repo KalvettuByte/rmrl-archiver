@@ -35,3 +35,8 @@ rename_to_*.py
 audit/
 books/
 optimized/
+
+# Personal notes and draft readmes
+personal_readme.md
+README_old*
+readme_vminus1.md
