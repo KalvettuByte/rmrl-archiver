@@ -53,7 +53,7 @@ Integrity checks run across the completed repository using pikepdf. The verifier
 
 ---
 
-## Engineering & Verification Methodology
+## Engineering, Verification Methodology, and AI Use Disclosure
 
 The extraction and assembly pipeline was developed using Claude Opus 5.5 and Sonnet 5.5 for network inspection, architectural design, and project planning, alongside Google Antigravity with Gemini 3.8 Flash (High) for systems implementation, batch optimization, and verification. Every component of scraper logic, connection pooling, transliteration rules, and PDF assembly was manually reviewed, verified, and benchmarked in local sandbox environments before execution across the live library.
 
