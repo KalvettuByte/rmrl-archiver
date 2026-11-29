@@ -143,6 +143,3 @@ The vast majority of this historical collection consists of 19th-century and ear
 
 If you are an authorized representative of any specific modern title in this collection and wish for it to be removed, please open an issue or reach out to `kalvettubyte@gmail.com`, and the item will be promptly reviewed and unlisted.
 
----
-
-**Preserved by [KalvettuByte](https://github.com/KalvettuByte)**
