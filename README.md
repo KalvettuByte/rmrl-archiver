@@ -29,20 +29,20 @@ NOTE: Updates to rmrl.in website may cause change in structure of website thus m
 The workflow is divided into five modular stages, moving from catalog discovery to storage verification.
 
 ### 1. Catalog Extraction & Image Ingestion 
-Rather than relying on browser automation, the downloader queries the Next.js React Server Components stream using internal routing headers (`RSC: 1`). This pulls structured JSON manifests for all 14,191 books directly from the server. High-resolution page scans are retrieved from the CloudFront CDN using a pooled HTTP session with automatic retries. Raw image byte streams are then wrapped directly into PDF containers using `img2pdf`, avoiding any decoding or re-compression of the original images.
+Rather than relying on browser automation, the downloader queries the Next.js React Server Components stream using internal routing headers. This pulls structured JSON manifests for all 14,191 books directly from the server. High-resolution page scans are retrieved from the CloudFront CDN using a pooled HTTP session with automatic retries. Raw image byte streams are then wrapped directly into PDF containers using `img2pdf`, avoiding any decoding or re-compression of the original images.
 
 ### 2. Lossless Optimization and Compression
 The raw downloaded files totaled roughly 297.5 GB. To optimize storage without altering pixel data, an in-memory batch processor reads up to 16 GB of PDFs into RAM at a time. The local drive remains idle while worker threads analyze each page image:
 - Scans containing 256 or fewer unique colors are converted to indexed palettes via a lookup table, verified byte-for-byte against the original array.
 - Continuous-tone images are compressed using standard PNG spatial prediction filters.
-- Loose dictionary objects and cross-reference tables are compressed using DEFLATE (`object_stream_mode=generate`).
-- Fast Web View linearization (`linearize=True`) is applied to allow immediate first-page streaming over web connections.
+- Loose dictionary objects and cross-reference tables are compressed using DEFLATE.
+- Fast Web View linearization is applied to allow immediate first-page streaming over web connections.
 Any file that does not show reduced file size retains its original bytes. This stage reduced total archive size from 297.5 GB to 231.42 GiB, saving 66.1 GB of disk space.
 
 ### 3. Metadata Embedding 
 Books downloaded from the web interface lack embedded document information. This module updates internal PDF headers across batches in RAM:
 - Document Info dictionaries (`/Title`, `/Author`, `/Subject`) are made with both Tamil Unicode text and standardized Romanized transliterations.
-- Adobe XMP streams are injected with standard Dublin Core schema fields (`dc:title`, `dc:language`, `dc:date`).
+- Adobe XMP streams are injected with standard Dublin Core schema fields.
 Linguistic transliteration is made possible with rmrl-tanglish a specially made transcriptor for this project. Open-tamil and other libraries felt inadequate so i tried to enhance them but ended up recreating them.😅perhaps I shouldve just gone with them,instead of reinventing fire every time 
 
 ### 4. Cloud Ingestion & S3 Synchronization 
