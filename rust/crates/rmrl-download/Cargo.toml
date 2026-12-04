@@ -1,0 +1,15 @@
+[package]
+name = "rmrl-download"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+clap.workspace = true
+regex.workspace = true
+reqwest.workspace = true
+rmrl-pdf = { path = "../rmrl-pdf" }
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true

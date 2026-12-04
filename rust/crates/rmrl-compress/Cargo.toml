@@ -1,0 +1,13 @@
+[package]
+name = "rmrl-compress"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+clap.workspace = true
+rayon.workspace = true
+rmrl-pdf = { path = "../rmrl-pdf" }
+serde.workspace = true
+serde_json.workspace = true
