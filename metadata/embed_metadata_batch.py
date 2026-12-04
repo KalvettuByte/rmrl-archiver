@@ -312,9 +312,13 @@ def main():
                 del opt_data
 
                 # On-disk verification check
+                expected_author = str(item.get('creator', '')).strip()
                 with pikepdf.open(tmp_out) as chk:
                     assert len(chk.pages) == item['orig_pages'], "Page count mismatch"
-                    assert '/Author' not in chk.docinfo, "Author present"
+                    if expected_author:
+                        assert chk.docinfo.get('/Author'), "Missing author"
+                    else:
+                        assert '/Author' not in chk.docinfo, "Author present"
                     assert chk.docinfo.get('/Title'), "Missing title"
 
                 # Atomic in-place replacement
@@ -345,6 +349,9 @@ def main():
 
         print(f" ✓ Phase 3 Complete: {batch_written} books written and verified in {t_write_elapsed:.1f}s (~{write_mb_s:.1f} MB/s).", flush=True)
         print(f" Cycle Summary: {batch_written} books in {total_cycle:.1f}s (~{cycle_rate:.1f} books/s) | Free RAM: {get_free_system_ram_gb():.1f} GB", flush=True)
+        if batch_written == 0:
+            print("[WARN] Zero items written in batch; halting batch loop cleanly.", flush=True)
+            break
 
     save_state(state)
     print("\n" + "=" * 95, flush=True)
