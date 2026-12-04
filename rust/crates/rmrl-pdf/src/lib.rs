@@ -7,7 +7,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use image::{ColorType, ImageDecoder, ImageFormat, ImageReader};
 use lopdf::content::{Content, Operation};
 use lopdf::{Document, Object, ObjectId, SaveOptions, Stream, StringFormat, dictionary};
-use png::{BitDepth, ColorType as PngColorType, Compression, Decoder, Encoder, Filter, Transformations};
+use png::{BitDepth, ColorType as PngColorType, Decoder, DeflateCompression, Encoder, Filter, Transformations};
 use serde::Serialize;
 
 static TMP_COUNTER: AtomicU64 = AtomicU64::new(0);
@@ -114,7 +114,7 @@ fn encode_png_verified(
         let mut encoder = Encoder::new(&mut png_out, width, height);
         encoder.set_color(color_type);
         encoder.set_depth(bit_depth);
-        encoder.set_compression(Compression::Balanced);
+        encoder.set_deflate_compression(DeflateCompression::Level(7));
         encoder.set_filter(filter);
         if let Some(pal) = palette {
             encoder.set_palette(pal);
@@ -196,17 +196,28 @@ fn best_filtered_png_idat(
     palette: Option<&[u8]>,
     expected_rgb_or_l8: Option<(&[u8], u8)>,
 ) -> Option<Vec<u8>> {
-    let png_bytes = encode_png_verified(
-        pixels,
-        dims,
-        color_type,
-        bit_depth,
-        palette,
-        expected_rgb_or_l8,
-        Filter::Adaptive,
-    )
-    .ok()?;
-    extract_png_idat(&png_bytes).ok()
+    let filters: &[Filter] = if color_type == PngColorType::Indexed {
+        &[Filter::NoFilter, Filter::Adaptive]
+    } else {
+        &[Filter::Adaptive]
+    };
+    let mut best: Option<Vec<u8>> = None;
+    for &filter in filters {
+        if let Ok(png_bytes) = encode_png_verified(
+            pixels,
+            dims,
+            color_type,
+            bit_depth,
+            palette,
+            expected_rgb_or_l8,
+            filter,
+        ) && let Ok(idat) = extract_png_idat(&png_bytes)
+            && best.as_ref().is_none_or(|b| idat.len() < b.len())
+        {
+            best = Some(idat);
+        }
+    }
+    best
 }
 
 fn make_flate_image_stream(
@@ -972,7 +983,7 @@ mod tests {
         let mut enc = Encoder::new(&mut buf, width, height);
         enc.set_color(ct);
         enc.set_depth(BitDepth::Eight);
-        enc.set_compression(Compression::Fastest);
+        enc.set_compression(png::Compression::Fastest);
         enc.set_filter(Filter::NoFilter);
         let mut w = enc.write_header().unwrap();
         w.write_image_data(pixels).unwrap();
