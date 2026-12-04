@@ -78,22 +78,46 @@ def process_item_in_ram(item: dict) -> dict:
             item['orig_pages'] = orig_pages
 
             yr = str(item.get('year', '')).strip()
+            dt = str(item.get('date', '')).strip() or yr
+            custom_creator = str(item.get('creator', '')).strip()
+            raw_lang = item.get('language')
+            if isinstance(raw_lang, list):
+                langs = [str(x).strip() for x in raw_lang if str(x).strip()]
+            elif isinstance(raw_lang, str) and raw_lang.strip():
+                langs = [x.strip() for x in raw_lang.split(';') if x.strip()]
+            else:
+                langs = ['tam']
+
+            raw_subj = item.get('subject')
+            if isinstance(raw_subj, list):
+                subjects = [str(x).strip() for x in raw_subj if str(x).strip()]
+            elif isinstance(raw_subj, str) and raw_subj.strip():
+                subjects = [x.strip() for x in raw_subj.split(';') if x.strip()]
+            else:
+                subjects = ['Tamil literature', 'Roja Muthiah Research Library', 'RMRL Digital Archive']
+
             with pdf.open_metadata(set_pikepdf_as_editor=False) as meta:
                 meta['dc:title'] = str(item['title'])
-                if 'dc:creator' in meta:
-                    del meta['dc:creator']  # Author strictly blank as instructed
+                if custom_creator:
+                    meta['dc:creator'] = [custom_creator]
+                elif 'dc:creator' in meta:
+                    del meta['dc:creator']  # Author strictly blank when omitted (v1 Books)
+                if dt:
+                    meta['dc:date'] = dt
                 if yr.isdigit():
-                    meta['dc:date'] = yr
                     meta['xmp:CreateDate'] = f"{yr}-01-01T00:00:00Z"
                 meta['pdf:Producer'] = "Roja Muthiah Research Library (RMRL)"
                 meta['dc:description'] = str(item['description'])
                 meta['dc:publisher'] = [str(item['publisher'])]
-                meta['dc:subject'] = ['Tamil literature', 'Roja Muthiah Research Library', 'RMRL Digital Archive']
-                meta['dc:language'] = ['tam']
+                meta['dc:subject'] = subjects
+                meta['dc:language'] = langs
                 meta['dc:identifier'] = str(item['ia_identifier'])
 
-            if '/Author' in pdf.docinfo:
+            if custom_creator:
+                pdf.docinfo['/Author'] = custom_creator
+            elif '/Author' in pdf.docinfo:
                 del pdf.docinfo['/Author']
+            pdf.docinfo['/Title'] = str(item['title'])
 
             out_buf = io.BytesIO()
             pdf.save(out_buf, recompress_flate=False, object_stream_mode=pikepdf.ObjectStreamMode.preserve)
@@ -105,7 +129,8 @@ def process_item_in_ram(item: dict) -> dict:
 
         # Verify modified output in RAM
         with pikepdf.open(io.BytesIO(opt_data)) as chk:
-            if len(chk.pages) == orig_pages and '/Author' not in chk.docinfo and chk.docinfo.get('/Title'):
+            author_ok = bool(chk.docinfo.get('/Author')) if custom_creator else ('/Author' not in chk.docinfo)
+            if len(chk.pages) == orig_pages and author_ok and chk.docinfo.get('/Title'):
                 item['opt_data'] = opt_data
                 item['success'] = True
             else:

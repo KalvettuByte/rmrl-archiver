@@ -32,6 +32,7 @@ BATCH_BYTES_LIMIT = int(BATCH_TARGET_GB * 1024**3)
 MIN_FREE_DISK_GB = 10.0                                # Halt if HDD free space < 10 GB
 MIN_FREE_RAM_GB = 3.5                                  # Memory guard: leave 3.5GB+ free
 WORKER_THREADS = 10                                    # 10 workers for pinned 6 P-cores + 4 E-cores (0x3FF)
+KEEP_SOURCE = False
 
 state_lock = threading.Lock()
 print_lock = threading.Lock()
@@ -218,7 +219,7 @@ def optimize_in_ram(item: dict) -> dict:
 
 def main():
     import argparse
-    global SOURCE_DIR, OUTPUT_DIR, STATE_FILE, BATCH_TARGET_GB, BATCH_BYTES_LIMIT, WORKER_THREADS
+    global SOURCE_DIR, OUTPUT_DIR, STATE_FILE, BATCH_TARGET_GB, BATCH_BYTES_LIMIT, WORKER_THREADS, KEEP_SOURCE
 
     parser = argparse.ArgumentParser(description="RMRL 3-Phase Discrete Batch Lossless PDF Optimizer")
     parser.add_argument("--input-dir", "-i", type=Path, default=Path("./books"), help="Source directory containing unoptimized PDFs")
@@ -227,6 +228,7 @@ def main():
     parser.add_argument("--batch-gb", "-b", type=float, default=16.0, help="In-memory batch limit in GB (default: 16.0)")
     parser.add_argument("--workers", "-w", type=int, default=10, help="Parallel in-memory worker threads (default: 10)")
     parser.add_argument("--no-affinity", action="store_true", help="Disable Win32 CPU affinity mask pinning")
+    parser.add_argument("--keep-source", action="store_true", help="Preserve raw input PDFs without deleting after verification")
     args = parser.parse_args()
 
     SOURCE_DIR = args.input_dir
@@ -235,6 +237,7 @@ def main():
     BATCH_TARGET_GB = args.batch_gb
     BATCH_BYTES_LIMIT = int(BATCH_TARGET_GB * 1024**3)
     WORKER_THREADS = args.workers
+    KEEP_SOURCE = args.keep_source
 
     # Pin process strictly to 6 P-Cores (CPU 0-5) and 4 E-Cores (CPU 6-9) [Affinity Mask: 0x3FF]
     # Leaving CPU 10-13 (4 E-Cores) 100% free for Windows OS and user apps
@@ -294,7 +297,7 @@ def main():
                 source_files.append(Path(entry.path))
 
         source_files.sort(key=lambda p: p.stat().st_size)
-        total_archive = len(source_files) + len(existing_outputs)
+        total_archive = len(source_files) if KEEP_SOURCE else (len(source_files) + len(existing_outputs))
         pending_files = [f for f in source_files if f.name not in existing_outputs]
 
         if not pending_files:
@@ -393,7 +396,8 @@ def main():
                     passed = verify_output_pdf(tmp_out, len(pikepdf.open(io.BytesIO(item['data'])).pages))
                     if passed:
                         tmp_out.replace(dst_path)
-                        src_path.unlink()
+                        if not KEEP_SOURCE:
+                            src_path.unlink()
                 except Exception:
                     if tmp_out.exists():
                         tmp_out.unlink()
@@ -409,7 +413,8 @@ def main():
                 passed = verify_output_pdf(tmp_out, item['orig_page_count'])
                 if passed:
                     tmp_out.replace(dst_path)
-                    src_path.unlink()  # Safely delete original from HDD
+                    if not KEEP_SOURCE:
+                        src_path.unlink()  # Safely delete original from HDD
                     batch_written += 1
                     total_processed_session += 1
                     total_saved_session += (item['orig_bytes'] - item['new_bytes'])

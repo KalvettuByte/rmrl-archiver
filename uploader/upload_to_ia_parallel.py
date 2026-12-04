@@ -69,7 +69,8 @@ def make_safe_key(rmrl_id, creator, title, year, max_bytes=210):
     fixed_bytes = len((prefix + suffix).encode("utf-8"))
     avail_bytes = max_bytes - fixed_bytes
     if avail_bytes < 20:
-        return f"rmrl_{rmrl_id:05d}_{year}.pdf"
+        id_slug = f"{rmrl_id:05d}" if isinstance(rmrl_id, int) else str(rmrl_id)
+        return f"rmrl_{id_slug}_{year}.pdf"
     
     title_bytes = title.encode("utf-8")
     if len(title_bytes) > avail_bytes:
@@ -91,29 +92,36 @@ def upload_single_book(item_meta, data_dir, retries=5, dry_run=False):
         return True, f"DRY RUN: Would upload {filepath} ({file_size_mb:.2f} MB)", file_size_mb
 
     desc_base = item_meta.get("description", "Digitized from Roja Muthiah Research Library (https://rmrl.in).")
-    full_desc = (
-        f"{desc_base}<br><br>"
-        f"<b>Preserved and uploaded by:</b> <a href=\"https://github.com/KalvettuByte\">KalvettuByte</a><br>"
-        f"<b>Archival Pipeline:</b> <a href=\"https://github.com/KalvettuByte/rmrl-archiver\">rmrl-archiver (Lossless bitstream)</a>"
-    )
+    if "kalvettubyte" in desc_base.lower():
+        full_desc = desc_base
+    else:
+        full_desc = (
+            f"{desc_base}<br><br>"
+            f"<b>Preserved and uploaded by:</b> <a href=\"https://github.com/KalvettuByte\">KalvettuByte</a><br>"
+            f"<b>Archival Pipeline:</b> <a href=\"https://github.com/KalvettuByte/rmrl-archiver\">rmrl-archiver (Lossless bitstream)</a>"
+        )
 
     metadata = {
         "title": item_meta.get("title", ""),
         "creator": item_meta.get("creator", "Unknown"),
-        "date": str(item_meta.get("year", "")),
+        "date": str(item_meta.get("date") or item_meta.get("year", "")),
         "year": str(item_meta.get("year", "")),
-        "language": "tam",
+        "language": item_meta.get("language", "tam"),
         "mediatype": "texts",
         "collection": "opensource",
-        "publisher": "Roja Muthiah Research Library (RMRL)",
+        "publisher": item_meta.get("publisher", "Roja Muthiah Research Library (RMRL)"),
         "source": "https://rmrl.in",
         "subject": item_meta.get("subject", "Tamil literature; RMRL; Roja Muthiah Research Library; Tamil books"),
         "description": full_desc,
         "scanner": "RMRL Digitization / Preserved by KalvettuByte",
         "sponsor": "KalvettuByte"
     }
+    if item_meta.get("call_number"):
+        metadata["call_number"] = str(item_meta["call_number"])
+    if item_meta.get("location"):
+        metadata["location"] = str(item_meta["location"])
 
-    safe_key = make_safe_key(
+    safe_key = item_meta.get("ia_key") or make_safe_key(
         item_meta.get("rmrl_id", 0),
         item_meta.get("creator", ""),
         item_meta.get("title", ""),
