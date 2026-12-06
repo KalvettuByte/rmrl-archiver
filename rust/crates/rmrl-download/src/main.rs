@@ -243,29 +243,48 @@ async fn download_page_image(
     heartbeat_url: &str,
     shutdown: &AtomicBool,
 ) -> Option<Vec<u8>> {
-    for _ in 0..3 {
+    const MAX_ATTEMPTS: u32 = 5;
+    let mut last_err = String::new();
+    for attempt in 0..MAX_ATTEMPTS {
         if shutdown.load(Ordering::Relaxed) {
             return None;
         }
-        if let Ok(resp) = client.get(url).timeout(Duration::from_secs(20)).send().await {
-            let code = resp.status().as_u16();
-            if code == 429 || code == 403 {
-                if is_ip_healthy(client, heartbeat_url).await {
+        match client.get(url).timeout(Duration::from_secs(20)).send().await {
+            Ok(resp) => {
+                let code = resp.status().as_u16();
+                if code == 429 || code == 403 {
+                    if is_ip_healthy(client, heartbeat_url).await {
+                        eprintln!("  [PAGE_ERR] {url} -> HTTP {code} (asset denied/missing)");
+                        return None;
+                    }
+                    eprintln!("[CRITICAL ALERT] CloudFront rate limit HTTP {code} on {url}; halting cleanly.");
+                    shutdown.store(true, Ordering::SeqCst);
                     return None;
                 }
-                eprintln!("[CRITICAL ALERT] CloudFront rate limit HTTP {code} on {url}; halting cleanly.");
-                shutdown.store(true, Ordering::SeqCst);
-                return None;
+                if code == 404 {
+                    eprintln!("  [PAGE_ERR] {url} -> HTTP 404 (not found on CloudFront)");
+                    return None;
+                }
+                if code == 200 {
+                    match resp.bytes().await {
+                        Ok(bytes) if !bytes.is_empty() => return Some(bytes.to_vec()),
+                        Ok(_) => last_err = "empty 200 body".to_string(),
+                        Err(e) => last_err = format!("body read error: {e}"),
+                    }
+                } else {
+                    last_err = format!("HTTP {code}");
+                }
             }
-            if code == 200
-                && let Ok(bytes) = resp.bytes().await
-                && !bytes.is_empty()
-            {
-                return Some(bytes.to_vec());
+            Err(e) => {
+                last_err = format!("request error: {e}");
             }
         }
-        tokio::time::sleep(Duration::from_millis(200)).await;
+        if attempt + 1 < MAX_ATTEMPTS {
+            let backoff_ms = 400u64 << attempt;
+            tokio::time::sleep(Duration::from_millis(backoff_ms)).await;
+        }
     }
+    eprintln!("  [PAGE_ERR] {url} failed after {MAX_ATTEMPTS} attempts ({last_err})");
     None
 }
 
