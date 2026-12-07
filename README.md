@@ -20,6 +20,8 @@ The official website (`rmrl.in`) provides access strictly through an in-browser 
 
 This pipeline was developed to download the full public collection and package it into standardized, high-performance archival PDFs suitable for researchers, epigraphists, and general readers.
 
+> **Note on existing Archive.org collection (`RojaMuthiah`):** An official [Roja Muthiah Research Library](https://archive.org/details/RojaMuthiah) collection (`1,965` items) already exists on Archive.org, but it covers only a small fraction of RMRL's online holdings and leaves out the bulk of the 14,191 Tamil books and Official Publications preserved here. Because external user accounts cannot upload directly into curated institutional collections without admin permissions, items here are deposited under `opensource` (Community Texts) with `Roja Muthiah Research Library` set as Creator/Publisher/Topics so they remain searchable and can be linked into `RojaMuthiah` or a dedicated collection later.
+
 NOTE: Updates to rmrl.in website may cause change in structure of website thus making this pipeline outdated.Kindly check the website for latest web structure
 
 ---
@@ -86,7 +88,8 @@ Digitized official publications hosted under [rmrl.in/en/dl/official-publication
 | **Madras Legislative Assembly Debates** | [official-publications/madras-assembly-debates](https://rmrl.in/en/dl/official-publications/madras-assembly-debates) | **1,038 / 1,039** *(1 HTTP 403 on RMRL S3)* | `19.08 GB` | **`1938-03-01` – `1969-03-22`** | `rmrl-publication-madras-assembly-000001` … `001039` |
 
 - **Creator:** `Roja Muthiah Research Library`
-- **Languages:** `eng` (Colonial Records); `eng` + `tam` (Madras Assembly Debates)
+- **Languages:** `eng` + `tam` (`English, Tamil` on both Colonial Records and Madras Assembly Debates for safety)
+- **Archive.org Collection:** Community Texts (`opensource`, with `Roja Muthiah Research Library` in Creator, Publisher, and Topics)
 - **Filename Standard:** Leading RMRL `?id=` first (`[Id_book] - [Title] ([Year]).pdf` for Colonial Records; `[ID] - [Volume] - [Title].pdf` for Assembly Debates)
 - **Archive.org Tags:** `rmrl-publication-colonial-record` and `rmrl-publication-madras-assembly`
 

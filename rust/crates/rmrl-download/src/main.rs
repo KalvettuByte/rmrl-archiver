@@ -398,13 +398,14 @@ fn build_description(collection: CollectionKind, order_index: usize, meta: &Book
             CollectionKind::MadrasAssemblyDebates => "Pages",
             _ => "Physical",
         };
-        parts.push(format!("{label}: {}.", meta.pages_spec));
+        let clean_spec = meta.pages_spec.trim().trim_end_matches('.');
+        parts.push(format!("{label}: {clean_spec}."));
     }
     if !meta.year.is_empty() {
         parts.push(format!("Publication Year: {}.", meta.year));
     }
     format!(
-        "{} Scraped from rmrl.in HTML flipbooks to pdf by <a href=\"https://github.com/KalvettuByte\">KalvettuByte</a>.",
+        "{}<br>Scraped from rmrl.in HTML flipbooks to pdf by <a href=\"https://github.com/KalvettuByte\">KalvettuByte</a>.",
         parts.join(" ")
     )
 }
@@ -465,7 +466,7 @@ fn build_manifest_entries(collection: CollectionKind, state: &DownloadState) -> 
             ),
             CollectionKind::ColonialRecords => (
                 "Roja Muthiah Research Library".to_string(),
-                serde_json::json!("eng"),
+                serde_json::json!(["eng", "tam"]),
                 vec![
                     "rmrl-publication-colonial-record",
                     "RMRL",
