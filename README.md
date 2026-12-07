@@ -1,10 +1,10 @@
 # RMRL Archiver
 
-Preserving the complete digital collection of the **Roja Muthiah Research Library (RMRL)** into standalone, lossless, offline PDFs.
+Preserving the digital collections of the **Roja Muthiah Research Library (RMRL)** into standalone, lossless, offline PDFs.
 
-- **Total books preserved:** 14,191 
-- **Total archive payload:** 231.42 GiB (originally 298gb,compressed loselessly and linearised)
-- **Preservation standard:** Bit-for-bit lossless (zero lossy compression algorithms applied,linearisation to allow fast web view and reduced loading times)
+- **Main Tamil Books preserved:** 14,191 (`231.42 GiB`, compressed losslessly and linearized)
+- **Official Publications preserved:** 1,324 volumes (`27.26 GB`: 286 Colonial Records + 1,038 Madras Assembly Debates)
+- **Preservation standard:** Bit-for-bit lossless (zero lossy compression, pixel-verified, Fast Web View linearized)
 - **Destination:** [Internet Archive](https://archive.org/details/@kalvettubyte) under `@KalvettuByte`
 
 ---
@@ -29,27 +29,28 @@ NOTE: Updates to rmrl.in website may cause change in structure of website thus m
 The workflow is divided into five modular stages, moving from catalog discovery to storage verification.
 
 ### 1. Catalog Extraction & Image Ingestion 
-Rather than relying on browser automation, the downloader queries the Next.js React Server Components stream using internal routing headers. This pulls structured JSON manifests for all 14,191 books directly from the server. High-resolution page scans are retrieved from the CloudFront CDN using a pooled HTTP session with automatic retries. Raw image byte streams are then wrapped directly into PDF containers using `img2pdf`, avoiding any decoding or re-compression of the original images.
+Rather than relying on browser automation, the downloader queries the Next.js React Server Components stream using internal routing headers. This pulls structured JSON manifests for every catalog volume directly from the server. High-resolution page scans are retrieved from the CloudFront CDN using a pooled HTTP session with automatic retries and exponential backoff. Raw image byte streams are then wrapped directly into PDF containers without any decoding or re-compression of the original images (via `rmrl-download` in Rust, or `img2pdf` in the archived v1 script).
 
 ### 2. Lossless Optimization and Compression
-The raw downloaded files totaled roughly 297.5 GB. To optimize storage without altering pixel data, an in-memory batch processor reads up to 16 GB of PDFs into RAM at a time. The local drive remains idle while worker threads analyze each page image:
-- Scans containing 256 or fewer unique colors are converted to indexed palettes via a lookup table, verified byte-for-byte against the original array.
-- Continuous-tone images are compressed using standard PNG spatial prediction filters.
+In v1, an in-memory Python batch processor handled all 14,191 Books (`297.5 GB` -> `231.42 GiB`, saving `66.1 GB`). In v2, lossless compression was rewritten in Rust (`rmrl-compress`, strictly read-only on `raw/` so source scans are never deleted) after discovering that Python's `mode='P'` NumPy LUT could overwrite indexed RGB color palettes on historical plates/maps:
+- `Gray8` (<256 shades) and `RGB8` (<=256 colors) scans are packed into dense indexed palettes and checked pixel-for-byte against the original image buffer.
+- `Indexed` and continuous-tone images are compressed using PNG `NoFilter` / `Adaptive` spatial prediction at deflate level 7.
 - Loose dictionary objects and cross-reference tables are compressed using DEFLATE.
-- Fast Web View linearization is applied to allow immediate first-page streaming over web connections.
-Any file that does not show reduced file size retains its original bytes. This stage reduced total archive size from 297.5 GB to 231.42 GiB, saving 66.1 GB of disk space.
+Any file or image stream that does not shrink retains its original bytes.
 
 ### 3. Metadata Embedding 
-Books downloaded from the web interface lack embedded document information. This module updates internal PDF headers across batches in RAM:
-- Document Info dictionaries (`/Title`, `/Author`, `/Subject`) are made with both Tamil Unicode text and standardized Romanized transliterations.
-- Adobe XMP streams are injected with standard Dublin Core schema fields.
-Linguistic transliteration is made possible with rmrl-tanglish a specially made transcriptor for this project. Open-tamil and other libraries felt inadequate so i tried to enhance them but ended up recreating them.😅perhaps I shouldve just gone with them,instead of reinventing fire every time 
+Books and official publications downloaded from the web viewer lack rich archival headers. `embed_metadata_batch.py` updates internal PDF headers across batches in RAM:
+- Document Info dictionaries (`/Title`, `/Author`, `/Subject`) and Adobe XMP Dublin Core streams (`dc:title`, `dc:creator`, `dc:date`, `dc:language`, `dc:subject`, `dc:identifier`, `dc:description`) are injected with RMRL catalog attribution.
+- For Books, linguistic transliteration is powered by `rmrl-tanglish`.
 
-### 4. Cloud Ingestion & S3 Synchronization 
-Files are uploaded concurrently to the Internet Archive using its S3-compatible endpoints. The script handles multi-threaded transfers, metadata payloads, and transmission retries. Because the Internet Archive backend rejects file names longer than 200 bytes, filenames are dynamically checked and shortened in UTF-8 byte length where necessary, while keeping complete native titles inside internet archive titles in website.
+### 4. Fast Web View Linearization
+`linearize/linearize_pdfs.py` runs as a dedicated standalone post-processing stage after metadata embedding (`pikepdf` with `recompress_flate=False`, `linearize=True`, and object stream compaction), ensuring every final PDF supports immediate first-page streaming over web connections without altering any compressed image payload.
 
-### 5. Archival Verification 
-Integrity checks run across the completed repository using pikepdf. The verifier checks that every PDF can be opened without syntax errors, verifies that page counts match original catalog entries, confirms that linearization flags are active, and checks that document metadata strings are present.
+### 5. Cloud Ingestion & S3 Synchronization 
+Files are uploaded concurrently to the Internet Archive using its S3-compatible endpoints (`upload_to_ia_parallel.py`). Filenames are sanitized and constrained in UTF-8 byte length while preserving full native titles, dates, call numbers, locations, and collection tags in Archive.org metadata.
+
+### 6. Archival Verification 
+Integrity checks run across the completed repository using `pikepdf`. The verifier checks that every PDF opens cleanly without syntax errors, matches original page counts, confirms Fast Web View (`is_linearized`), and audits pixel-for-pixel equality (`RGB`) against raw scans before pruning raw intermediates.
 
 ---
 
@@ -59,10 +60,11 @@ The extraction and assembly pipeline was developed using Claude Opus 5.5 and Son
 
 ---
 
-## Archive Snapshot
+## Archive Snapshot — Main Tamil Books
 
 | Metric | Details |
 | :--- | :--- |
+| **Source URL** | [rmrl.in/en/dl/books](https://rmrl.in/en/dl/books) |
 | **Total Volumes** | 14,191 books (100% complete, verified against catalog census) |
 | **Total Payload** | 231.42 GiB |
 | **Date Range** | Early 1800s to late 20th century |
@@ -74,29 +76,58 @@ The extraction and assembly pipeline was developed using Claude Opus 5.5 and Son
 
 ---
 
+## Archive Snapshot — Official Publications
+
+Digitized official publications hosted under [rmrl.in/en/dl/official-publications](https://rmrl.in/en/dl/official-publications), comprising two sub-collections:
+
+| Sub-Collection | Source URL | Preserved / Catalog | Final Size | Date Span | IA Identifier & Tag |
+| :--- | :--- | :---: | :---: | :--- | :--- |
+| **Colonial Records** | [official-publications/colonial-records](https://rmrl.in/en/dl/official-publications/colonial-records) | **286 / 288** *(2 missing on RMRL S3)* | `8.18 GB` | **`1869` – `1984`** | `rmrl-publication-colonial-record-000001` … `000288` |
+| **Madras Legislative Assembly Debates** | [official-publications/madras-assembly-debates](https://rmrl.in/en/dl/official-publications/madras-assembly-debates) | **1,038 / 1,039** *(1 HTTP 403 on RMRL S3)* | `19.08 GB` | **`1938-03-01` – `1969-03-22`** | `rmrl-publication-madras-assembly-000001` … `001039` |
+
+- **Creator:** `Roja Muthiah Research Library`
+- **Languages:** `eng` (Colonial Records); `eng` + `tam` (Madras Assembly Debates)
+- **Filename Standard:** Leading RMRL `?id=` first (`[Id_book] - [Title] ([Year]).pdf` for Colonial Records; `[ID] - [Volume] - [Title].pdf` for Assembly Debates)
+- **Archive.org Tags:** `rmrl-publication-colonial-record` and `rmrl-publication-madras-assembly`
+
+---
+
+## Roadmap (What's Next)
+
+- Upload all **1,324 Official Publications** volumes (`27.26 GB`) to Archive.org under `@KalvettuByte`.
+- Inspect and archive remaining RMRL Digital Library tabs (**Periodicals**, **Personal Collections**, **Research Papers**) using the same modular Rust + Python pipeline.
+
+---
+
 ## Codebase Directory
 
 ```text
 rmrl-archiver/
-├── downloader/
-│   └── download_rmrl.py          # RSC stream scraper and CloudFront parallel fetcher
-├── compression/
-│   ├── optimize_archive.py       # 16 GB batch lossless optimizer with HDD rest architecture
-│   └── lossless_compressor.py    # Palette remapping and spatial predictor engine
+├── rust/
+│   ├── Cargo.toml
+│   ├── Cargo.lock
+│   └── crates/
+│       ├── rmrl-pdf/src/lib.rs            # Lossless PDF builder + Indexed/NoFilter/Level-7 optimizer
+│       ├── rmrl-download/src/             # main.rs, catalog.rs, naming.rs (--collection + manifest)
+│       └── rmrl-compress/src/main.rs      # Parallel read-only lossless PDF compressor
+├── linearize/
+│   └── linearize_pdfs.py                  # Standalone Fast Web View linearizer (recompress_flate=False)
 ├── metadata/
-│   ├── embed_metadata_batch.py   # In-memory batch DocInfo and XMP metadata injector
-│   ├── enrich_manifest.py        # Manifest catalog enrichment utility
-│   └── sync_ia_metadata.py       # Dublin Core metadata updater for live items
+│   ├── embed_metadata_batch.py            # In-memory batch DocInfo and XMP metadata injector
+│   ├── enrich_manifest.py                 # Manifest catalog enrichment utility
+│   └── sync_ia_metadata.py                # Dublin Core metadata updater for live items
 ├── uploader/
-│   ├── upload_to_ia_parallel.py  # Multi-threaded Internet Archive S3 uploader
-│   ├── upload_to_ia.py           # Sequential reference uploader
-│   ├── apply_ia_renames.py       # S3 safe key length (<= 200 bytes) remote renamer
-│   └── fetch_and_rename_ia.py    # Remote catalog metadata synchronizer
+│   ├── upload_to_ia_parallel.py           # Multi-threaded Internet Archive S3 uploader
+│   ├── upload_to_ia.py                    # Sequential reference uploader
+│   ├── apply_ia_renames.py                # S3 safe key length (<= 200 bytes) remote renamer
+│   └── fetch_and_rename_ia.py             # Remote catalog metadata synchronizer
 ├── verification/
-│   └── verify_rmrl_final.py      # Whole-archive page parity and linearization verifier
-├── requirements.txt              # Project dependencies
-├── personal_readme.md            # Extended technical reference
-└── README.md                     # Public repository documentation
+│   └── verify_rmrl_final.py               # Whole-archive page parity and linearization verifier
+├── old-archived/                          # Legacy Python v1 downloader & compressor (archived)
+│   ├── downloader/download_rmrl.py
+│   └── compression/{optimize_archive.py, lossless_compressor.py}
+├── requirements.txt                       # Project Python dependencies
+└── README.md                              # Public repository documentation
 ```
 
 ---
@@ -107,19 +138,27 @@ rmrl-archiver/
 git clone https://github.com/KalvettuByte/rmrl-archiver.git
 cd rmrl-archiver
 
+# Build Rust Stage 1 & Stage 2 binaries
+cargo build --manifest-path rust/Cargo.toml --release
+
+# Create isolated Python environment for metadata, linearization, verification, and upload
 python -m venv .venv
 source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-
 pip install -r requirements.txt
 
-# Run downloader across catalog range
-python downloader/download_rmrl.py --output-dir "./books" --workers 8
+# 1. Download (books | colonial-records | madras-assembly-debates)
+./rust/target/release/rmrl-download --collection colonial-records -o ./raw -s ./download_state.json --manifest-file ./ia_upload_manifest.json
 
-# Optimize PDFs losslessly in batches
-python compression/optimize_archive.py --input-dir "./books" --output-dir "./optimized"
+# 2. Lossless compress (source directory stays read-only)
+./rust/target/release/rmrl-compress -i ./raw -o ./optimized -s ./optimization_state.json
 
-# Multi-threaded upload to Internet Archive
-python uploader/upload_to_ia_parallel.py --books-dir "./optimized" --workers 8
+# 3. Embed metadata & 4. Linearize for Fast Web View
+python metadata/embed_metadata_batch.py -b ./optimized -m ./ia_upload_manifest.json -s ./metadata_embed_state.json
+python linearize/linearize_pdfs.py -i ./optimized -o ./final -s ./linearize_state.json
+
+# 5. Verify & 6. Upload to Internet Archive
+python verification/verify_rmrl_final.py --books-dir ./final
+python uploader/upload_to_ia_parallel.py --manifest ./ia_upload_manifest.json --data-dir ./final --workers 4
 ```
 
 ---
