@@ -97,7 +97,7 @@ Digitized official publications hosted under [rmrl.in/en/dl/official-publication
 
 ## Roadmap (What's Next)
 
-- Upload all **1,324 Official Publications** volumes (`27.26 GB`) to Archive.org under `@KalvettuByte`.
+- **Completed:** Uploaded all **1,324 Official Publications** volumes (`27.26 GB`: `286` Colonial Records + `1,038` Madras Assembly Debates) to Archive.org under `@KalvettuByte`.
 - Inspect and archive remaining RMRL Digital Library tabs (**Periodicals**, **Personal Collections**, **Research Papers**) using the same modular Rust + Python pipeline.
 
 ---
