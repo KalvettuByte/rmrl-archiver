@@ -1,5 +1,6 @@
 mod catalog;
 mod naming;
+mod periodicals_translit;
 
 use std::collections::{BTreeMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -14,8 +15,14 @@ use serde::{Deserialize, Serialize};
 use tokio::sync::{Mutex, Semaphore};
 use tokio::task::JoinSet;
 
-use crate::catalog::{BookMeta, CLOUDFRONT_BASE, CollectionKind, parse_catalog_rsc_for, parse_config_js};
-use crate::naming::{build_filename_for, scan_existing_books};
+use crate::catalog::{
+    BookMeta, CLOUDFRONT_BASE, CollectionKind, parse_catalog_rsc_for, parse_config_js,
+    parse_periodical_issues_rsc, parse_periodicals_index_html,
+};
+use crate::naming::{
+    build_filename_for, build_periodical_display_title, make_safe_s3_key, scan_existing_books,
+};
+use crate::periodicals_translit::build_periodical_ia_identifier;
 
 #[derive(Parser, Debug)]
 #[command(name = "rmrl-download", about = "RMRL Concurrent Rust Downloader & Lossless PDF Assembler")]
@@ -73,6 +80,10 @@ struct CompletedEntry {
     publisher: String,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     subjects: Vec<String>,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    periodical_ta: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    periodical_en: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -373,8 +384,11 @@ async fn process_single_book(
 fn build_description(collection: CollectionKind, order_index: usize, meta: &BookMeta) -> String {
     let mut parts = vec![
         "Digitized from the Roja Muthiah Research Library (RMRL) digital archive (https://rmrl.in).".to_string(),
-        format!("Catalog ID: {}.", meta.id),
     ];
+    if collection == CollectionKind::Periodicals && !meta.title.is_empty() {
+        parts.push(format!("Periodical: {}.", meta.title));
+    }
+    parts.push(format!("Catalog ID: {}.", meta.id));
     if order_index > 0 {
         parts.push(format!("Archive Order: #{order_index:06}."));
     }
@@ -391,11 +405,16 @@ fn build_description(collection: CollectionKind, order_index: usize, meta: &Book
         parts.push(format!("Volume: {}.", meta.volume));
     }
     if !meta.date_display.is_empty() {
-        parts.push(format!("Session Date: {}.", meta.date_display));
+        let date_label = if collection == CollectionKind::Periodicals {
+            "Issue Date"
+        } else {
+            "Session Date"
+        };
+        parts.push(format!("{date_label}: {}.", meta.date_display));
     }
     if !meta.pages_spec.is_empty() {
         let label = match collection {
-            CollectionKind::MadrasAssemblyDebates => "Pages",
+            CollectionKind::MadrasAssemblyDebates | CollectionKind::Periodicals => "Pages",
             _ => "Physical",
         };
         let clean_spec = meta.pages_spec.trim().trim_end_matches('.');
@@ -417,6 +436,13 @@ fn build_manifest_entries(collection: CollectionKind, state: &DownloadState) -> 
         let order_index = entry.order_index.unwrap_or(0);
         let ia_identifier = if !entry.ia_identifier.is_empty() {
             entry.ia_identifier.clone()
+        } else if collection == CollectionKind::Periodicals && order_index > 0 {
+            build_periodical_ia_identifier(
+                order_index,
+                &entry.periodical_en,
+                &entry.volume,
+                &entry.date_display,
+            )
         } else if order_index > 0 {
             collection
                 .ia_identifier(order_index)
@@ -438,6 +464,8 @@ fn build_manifest_entries(collection: CollectionKind, state: &DownloadState) -> 
             place: entry.place.clone(),
             publisher: entry.publisher.clone(),
             subjects: entry.subjects.clone(),
+            periodical_ta: entry.periodical_ta.clone(),
+            periodical_en: entry.periodical_en.clone(),
         };
 
         let title = match collection {
@@ -451,6 +479,7 @@ fn build_manifest_entries(collection: CollectionKind, state: &DownloadState) -> 
                 }
                 t
             }
+            CollectionKind::Periodicals => build_periodical_display_title(&meta_tmp),
             _ => entry.title_tam.clone(),
         };
 
@@ -486,6 +515,16 @@ fn build_manifest_entries(collection: CollectionKind, state: &DownloadState) -> 
                     "Official publications",
                 ],
             ),
+            CollectionKind::Periodicals => (
+                "Roja Muthiah Research Library".to_string(),
+                serde_json::json!(["tam", "eng"]),
+                vec![
+                    "rmrl-periodical",
+                    "RMRL",
+                    "Roja Muthiah Research Library",
+                    "Tamil Periodicals",
+                ],
+            ),
         };
 
         let mut all_subjects: Vec<String> = base_subjects.into_iter().map(str::to_string).collect();
@@ -512,7 +551,7 @@ fn build_manifest_entries(collection: CollectionKind, state: &DownloadState) -> 
             ia_identifier,
             collection_tag: tag.to_string(),
             filename: entry.filename.clone(),
-            ia_key: entry.filename.clone(),
+            ia_key: make_safe_s3_key(&entry.filename, 200),
             title,
             creator,
             date,
@@ -552,24 +591,83 @@ async fn load_or_build_catalog_index(
         return existing;
     }
 
-    println!("  [INDEX] Crawling pages 1..={scan_end_page} to lock sequential order_index (000001..N)...");
     let mut seen = HashSet::new();
     let mut entries = Vec::new();
-    for page in 1..=scan_end_page {
-        if shutdown.load(Ordering::Relaxed) {
-            break;
+    if collection == CollectionKind::Periodicals {
+        println!("  [INDEX] Fetching periodicals list from https://rmrl.in/en/dl/periodicals ...");
+        let index_html = match client.get("https://rmrl.in/en/dl/periodicals").send().await {
+            Ok(resp) if resp.status().as_u16() == 200 => resp.text().await.unwrap_or_default(),
+            Ok(resp) => {
+                eprintln!("  [WARN] Periodicals index HTTP {}", resp.status().as_u16());
+                String::new()
+            }
+            Err(e) => {
+                eprintln!("  [WARN] Periodicals index error: {e}");
+                String::new()
+            }
+        };
+        let titles = parse_periodicals_index_html(&index_html);
+        println!("  [INDEX] Found {} periodicals; fetching issue manifests...", titles.len());
+        for (idx, tamil_title) in titles.iter().enumerate() {
+            if shutdown.load(Ordering::Relaxed) {
+                break;
+            }
+            let encoded: String = tamil_title
+                .as_bytes()
+                .iter()
+                .map(|b| format!("%{b:02X}"))
+                .collect();
+            let url = format!("https://rmrl.in/en/dl/periodicals/periodical?title={encoded}");
+            let mut rsc_text = String::new();
+            for attempt in 0..4 {
+                if shutdown.load(Ordering::Relaxed) {
+                    break;
+                }
+                match client.get(&url).header("RSC", "1").send().await {
+                    Ok(resp) if resp.status().as_u16() == 200 => {
+                        rsc_text = resp.text().await.unwrap_or_default();
+                        break;
+                    }
+                    Ok(resp) if resp.status().as_u16() == 429 || resp.status().as_u16() == 403 => {
+                        eprintln!("[CRITICAL ALERT] HTTP {} on periodical {}; halting cleanly.", resp.status().as_u16(), idx + 1);
+                        shutdown.store(true, Ordering::SeqCst);
+                        break;
+                    }
+                    _ => {
+                        tokio::time::sleep(Duration::from_secs(1 + attempt)).await;
+                    }
+                }
+            }
+            let issues = parse_periodical_issues_rsc(&rsc_text);
+            println!("    [{:02}/{}] {} -> {} issues", idx + 1, titles.len(), tamil_title, issues.len());
+            for meta in issues {
+                if seen.insert(meta.id.clone()) {
+                    entries.push(CatalogIndexEntry {
+                        order_index: entries.len() + 1,
+                        page: 1,
+                        meta,
+                    });
+                }
+            }
         }
-        let items = fetch_catalog_page(client, collection, page, shutdown).await;
-        if items.is_empty() {
-            continue;
-        }
-        for meta in items {
-            if seen.insert(meta.id.clone()) {
-                entries.push(CatalogIndexEntry {
-                    order_index: entries.len() + 1,
-                    page,
-                    meta,
-                });
+    } else {
+        println!("  [INDEX] Crawling pages 1..={scan_end_page} to lock sequential order_index (000001..N)...");
+        for page in 1..=scan_end_page {
+            if shutdown.load(Ordering::Relaxed) {
+                break;
+            }
+            let items = fetch_catalog_page(client, collection, page, shutdown).await;
+            if items.is_empty() {
+                continue;
+            }
+            for meta in items {
+                if seen.insert(meta.id.clone()) {
+                    entries.push(CatalogIndexEntry {
+                        order_index: entries.len() + 1,
+                        page,
+                        meta,
+                    });
+                }
             }
         }
     }
@@ -818,7 +916,18 @@ async fn spawn_book_task(
                 let mut st = st_arc.lock().await;
                 st.current_page = page;
                 let ia_identifier = order_index
-                    .and_then(|idx| collection.ia_identifier(idx))
+                    .and_then(|idx| {
+                        if collection == CollectionKind::Periodicals {
+                            Some(build_periodical_ia_identifier(
+                                idx,
+                                &book.periodical_en,
+                                &book.volume,
+                                &book.date_display,
+                            ))
+                        } else {
+                            collection.ia_identifier(idx)
+                        }
+                    })
                     .unwrap_or_default();
                 let collection_tag = collection.collection_tag().unwrap_or("").to_string();
                 st.completed_books.insert(
@@ -840,6 +949,8 @@ async fn spawn_book_task(
                         place: book.place,
                         publisher: book.publisher,
                         subjects: book.subjects,
+                        periodical_ta: book.periodical_ta,
+                        periodical_en: book.periodical_en,
                     },
                 );
                 st.total_bytes = st.completed_books.values().map(|e| e.size).sum();

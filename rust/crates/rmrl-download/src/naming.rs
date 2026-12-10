@@ -54,7 +54,52 @@ pub fn build_filename_for(collection: CollectionKind, meta: &BookMeta) -> String
             let base = parts.join(" - ");
             format!("{}.pdf", sanitize_filename(&base, 160))
         }
+        CollectionKind::Periodicals => {
+            let mut segs = vec![format!("RMRL_Periodical_{}", meta.id.trim())];
+            segs.push(meta.title.trim().to_string());
+            if !meta.volume.trim().is_empty() {
+                segs.push(meta.volume.trim().to_string());
+            }
+            if !meta.date_display.trim().is_empty() {
+                segs.push(meta.date_display.trim().to_string());
+            } else if !meta.year.trim().is_empty() {
+                segs.push(meta.year.trim().to_string());
+            }
+            let base = segs.join(" - ");
+            format!("{}.pdf", sanitize_filename(&base, 160))
+        }
     }
+}
+
+/// Builds the Archive.org Display Title for a Periodical issue:
+/// `RMRL_Periodical_<Tamil> (<English>) - <Vol> - <Date>`.
+pub fn build_periodical_display_title(meta: &BookMeta) -> String {
+    let mut segs = vec![format!("RMRL_Periodical_{}", meta.title.trim())];
+    if !meta.volume.trim().is_empty() {
+        segs.push(meta.volume.trim().to_string());
+    }
+    if !meta.date_display.trim().is_empty() {
+        segs.push(meta.date_display.trim().to_string());
+    } else if !meta.year.trim().is_empty() {
+        segs.push(meta.year.trim().to_string());
+    }
+    segs.join(" - ")
+}
+
+/// Truncates a `.pdf` filename on a UTF-8 char boundary so its S3 key fits within `max_bytes`.
+pub fn make_safe_s3_key(filename: &str, max_bytes: usize) -> String {
+    if filename.len() <= max_bytes {
+        return filename.to_string();
+    }
+    let stem = filename.strip_suffix(".pdf").unwrap_or(filename);
+    let suffix = ".pdf";
+    let avail = max_bytes.saturating_sub(suffix.len());
+    let mut end = avail.min(stem.len());
+    while end > 0 && !stem.is_char_boundary(end) {
+        end -= 1;
+    }
+    let trimmed = stem[..end].trim_end();
+    format!("{trimmed}{suffix}")
 }
 
 /// Builds `[ID] - [Author] - [Title] ([Year]).pdf`.
@@ -65,7 +110,8 @@ pub fn build_book_filename(meta: &BookMeta) -> String {
 
 /// Extracts a leading item ID prefix (numeric or composite such as `121569_19380301`) from a PDF filename.
 fn leading_item_id(filename: &str) -> Option<String> {
-    let head = filename.split(" - ").next()?.trim();
+    let raw_head = filename.split(" - ").next()?.trim();
+    let head = raw_head.strip_prefix("RMRL_Periodical_").unwrap_or(raw_head);
     if !head.is_empty()
         && head.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
         && head.chars().any(|c| c.is_ascii_digit())

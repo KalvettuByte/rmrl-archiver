@@ -6,6 +6,8 @@ use regex::Regex;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
+use crate::periodicals_translit::transliterate_periodical;
+
 pub const CLOUDFRONT_BASE: &str = "https://d2pqb2rl3mcws3.cloudfront.net";
 
 /// Supported RMRL Digital Library collections.
@@ -15,6 +17,7 @@ pub enum CollectionKind {
     Books,
     ColonialRecords,
     MadrasAssemblyDebates,
+    Periodicals,
 }
 
 impl CollectionKind {
@@ -27,14 +30,16 @@ impl CollectionKind {
             Self::MadrasAssemblyDebates => format!(
                 "https://rmrl.in/en/dl/official-publications/madras-assembly-debates?page={page}"
             ),
+            Self::Periodicals => "https://rmrl.in/en/dl/periodicals".to_string(),
         }
     }
 
     pub fn router_state_tree(self) -> &'static str {
         match self {
             Self::Books => "%5B%22%22%2C%7B%22children%22%3A%5B%5B%22locale%22%2C%22en%22%2C%22d%22%5D%2C%7B%22children%22%3A%5B%22dl%22%2C%7B%22children%22%3A%5B%22books%22%2C%7B%22children%22%3A%5B%22__PAGE__%22%2C%7B%7D%5D%7D%5D%7D%5D%7D%5D%7D%2Cnull%2Cnull%2Ctrue%5D",
-            Self::ColonialRecords => "%5B%22%22%2C%7B%22children%22%3A%5B%5B%22locale%22%2C%22en%22%2C%22d%22%5D%2C%7B%22children%22%3A%5B%22dl%22%2C%7B%22children%22%3A%5B%22official-publications%22%2C%7B%22children%22%3A%5B%22colonial-records%22%2C%7B%22children%22%3A%5B%22__PAGE__%22%2C%7B%7D%5D%7D%5D%7D%5D%7D%5D%7D%5D%7D%2Cnull%2Cnull%2Ctrue%5D",
-            Self::MadrasAssemblyDebates => "%5B%22%22%2C%7B%22children%22%3A%5B%5B%22locale%22%2C%22en%22%2C%22d%22%5D%2C%7B%22children%22%3A%5B%22dl%22%2C%7B%22children%22%3A%5B%22official-publications%22%2C%7B%22children%22%3A%5B%22madras-assembly-debates%22%2C%7B%22children%22%3A%5B%22__PAGE__%22%2C%7B%7D%5D%7D%5D%7D%5D%7D%5D%7D%5D%7D%2Cnull%2Cnull%2Ctrue%5D",
+            Self::ColonialRecords => "%5B%22%22%2C%7B%22children%22%3A%5B%5B%22locale%22%2C%22en%22%2C%22d%22%5D%2C%7B%22children%22%3A%5B%22dl%22%2C%7B%22children%22%3A%5B%22official-publications%22%2C%7B%22children%22%3A%5B%22colonial-records%22%2C%7B%22children%22%3A%5B%22__PAGE__%22%2C%7B%7D%5D%7D%5D%7D%5D%7D%5D%7D%2Cnull%2Cnull%2Ctrue%5D",
+            Self::MadrasAssemblyDebates => "%5B%22%22%2C%7B%22children%22%3A%5B%5B%22locale%22%2C%22en%22%2C%22d%22%5D%2C%7B%22children%22%3A%5B%22dl%22%2C%7B%22children%22%3A%5B%22official-publications%22%2C%7B%22children%22%3A%5B%22madras-assembly-debates%22%2C%7B%22children%22%3A%5B%22__PAGE__%22%2C%7B%7D%5D%7D%5D%7D%5D%7D%5D%7D%2Cnull%2Cnull%2Ctrue%5D",
+            Self::Periodicals => "%5B%22%22%2C%7B%22children%22%3A%5B%5B%22locale%22%2C%22en%22%2C%22d%22%5D%2C%7B%22children%22%3A%5B%22dl%22%2C%7B%22children%22%3A%5B%22periodicals%22%2C%7B%22children%22%3A%5B%22__PAGE__%22%2C%7B%7D%5D%7D%5D%7D%5D%7D%5D%7D%2Cnull%2Cnull%2Ctrue%5D",
         }
     }
 
@@ -43,6 +48,7 @@ impl CollectionKind {
             Self::Books => 751,
             Self::ColonialRecords => 15,
             Self::MadrasAssemblyDebates => 52,
+            Self::Periodicals => 1,
         }
     }
 
@@ -51,6 +57,7 @@ impl CollectionKind {
             Self::Books => book_id.to_string(),
             Self::ColonialRecords => format!("OP/{book_id}"),
             Self::MadrasAssemblyDebates => format!("OP/Assembly/{book_id}"),
+            Self::Periodicals => format!("Periodicals/{book_id}"),
         }
     }
 
@@ -63,6 +70,9 @@ impl CollectionKind {
             Self::MadrasAssemblyDebates => {
                 "https://d2pqb2rl3mcws3.cloudfront.net/OP/Assembly/121569_19380301/files/page/1.png"
             }
+            Self::Periodicals => {
+                "https://d2pqb2rl3mcws3.cloudfront.net/Periodicals/115836_194803_001_003/files/page/1.png"
+            }
         }
     }
 
@@ -71,6 +81,7 @@ impl CollectionKind {
             Self::Books => None,
             Self::ColonialRecords => Some("rmrl-publication-colonial-record"),
             Self::MadrasAssemblyDebates => Some("rmrl-publication-madras-assembly"),
+            Self::Periodicals => Some("rmrl-periodical"),
         }
     }
 
@@ -102,6 +113,10 @@ pub struct BookMeta {
     pub publisher: String,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub subjects: Vec<String>,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub periodical_ta: String,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub periodical_en: String,
 }
 
 fn id_book_regex() -> &'static Regex {
@@ -256,6 +271,7 @@ pub fn parse_catalog_rsc_for(collection: CollectionKind, raw_text: &str) -> Vec<
                     publisher: first_non_empty(&data, &["publisher_Tam", "Search_pub_Tam"])
                         .unwrap_or_default(),
                     subjects: collect_subjects(&data),
+                    ..Default::default()
                 });
             }
         }
@@ -296,11 +312,162 @@ pub fn parse_catalog_rsc_for(collection: CollectionKind, raw_text: &str) -> Vec<
                     place: String::new(),
                     publisher: String::new(),
                     subjects: Vec::new(),
+                    ..Default::default()
                 });
             }
         }
+        CollectionKind::Periodicals => {
+            return parse_periodical_issues_rsc(raw_text);
+        }
     }
 
+    books
+}
+
+fn month_num(token: &str) -> Option<&'static str> {
+    let clean = token.trim().trim_end_matches('.').to_ascii_lowercase();
+    match clean.as_str() {
+        "jan" | "january" => Some("01"),
+        "feb" | "february" => Some("02"),
+        "mar" | "march" => Some("03"),
+        "apr" | "april" => Some("04"),
+        "may" => Some("05"),
+        "jun" | "june" => Some("06"),
+        "jul" | "july" => Some("07"),
+        "aug" | "august" => Some("08"),
+        "sep" | "sept" | "september" => Some("09"),
+        "oct" | "october" => Some("10"),
+        "nov" | "november" => Some("11"),
+        "dec" | "december" => Some("12"),
+        _ => None,
+    }
+}
+
+fn parse_periodical_date_iso(date_display: &str, year_fallback: &str) -> String {
+    let tokens: Vec<&str> = date_display.split_whitespace().collect();
+    if tokens.len() == 3
+        && let Some(m) = month_num(tokens[1])
+        && let Ok(day) = tokens[0].trim_end_matches(|c: char| !c.is_ascii_digit()).parse::<u32>()
+        && tokens[2].len() == 4
+        && tokens[2].chars().all(|c| c.is_ascii_digit())
+    {
+        return format!("{}-{m}-{day:02}", tokens[2]);
+    }
+    if tokens.len() == 2
+        && let Some(m) = month_num(tokens[0])
+        && tokens[1].len() == 4
+        && tokens[1].chars().all(|c| c.is_ascii_digit())
+    {
+        return format!("{}-{m}", tokens[1]);
+    }
+    year_fallback.to_string()
+}
+
+fn percent_decode_utf8(input: &str) -> Option<String> {
+    let bytes = input.as_bytes();
+    let mut out = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'%' {
+            if i + 2 >= bytes.len() {
+                return None;
+            }
+            let hex = std::str::from_utf8(&bytes[i + 1..i + 3]).ok()?;
+            let val = u8::from_str_radix(hex, 16).ok()?;
+            out.push(val);
+            i += 3;
+        } else if bytes[i] == b'+' {
+            out.push(b' ');
+            i += 1;
+        } else {
+            out.push(bytes[i]);
+            i += 1;
+        }
+    }
+    String::from_utf8(out).ok()
+}
+
+/// Extracts unique Tamil periodical titles from `https://rmrl.in/en/dl/periodicals` HTML.
+pub fn parse_periodicals_index_html(html: &str) -> Vec<String> {
+    static RE: OnceLock<Regex> = OnceLock::new();
+    let re = RE.get_or_init(|| Regex::new(r#"periodical\?title=([^"\\&']+)"#).unwrap());
+    let mut titles = Vec::new();
+    let mut seen = HashSet::new();
+    for cap in re.captures_iter(html) {
+        let Some(m) = cap.get(1) else { continue };
+        if let Some(decoded) = percent_decode_utf8(m.as_str())
+            && !decoded.contains('%')
+            && seen.insert(decoded.clone())
+        {
+            titles.push(decoded);
+        }
+    }
+    titles
+}
+
+/// Parses `"issues":[...]` from a periodical's Next.js RSC stream response.
+pub fn parse_periodical_issues_rsc(raw_text: &str) -> Vec<BookMeta> {
+    let Some(idx) = raw_text.find("\"issues\":[") else {
+        return Vec::new();
+    };
+    let slice = &raw_text[idx + "\"issues\":".len()..];
+    let mut de = serde_json::Deserializer::from_str(slice).into_iter::<Vec<Value>>();
+    let Some(Ok(items)) = de.next() else {
+        return Vec::new();
+    };
+
+    let mut books = Vec::new();
+    let mut seen = HashSet::new();
+    for item in items {
+        let Some(file_id) = first_non_empty(&item, &["File"]) else {
+            continue;
+        };
+        if !seen.insert(file_id.clone()) {
+            continue;
+        }
+        let tamil_name = first_non_empty(&item, &["Name"]).unwrap_or_default();
+        let raw_eng = first_non_empty(&item, &["English"]).unwrap_or_default();
+        let english_name = transliterate_periodical(&tamil_name, &raw_eng);
+        let year = match item.get("Year") {
+            Some(Value::String(s)) => s.trim().to_string(),
+            Some(Value::Number(n)) => n.to_string(),
+            _ => String::new(),
+        };
+        let volume = first_non_empty(&item, &["Volume"]).unwrap_or_default();
+        let date_display = first_non_empty(&item, &["Date"]).unwrap_or_default();
+        let date_iso = parse_periodical_date_iso(&date_display, &year);
+        let pages_spec = match item.get("pageCount") {
+            Some(Value::Number(n)) => n.to_string(),
+            Some(Value::String(s)) => s.trim().to_string(),
+            _ => String::new(),
+        };
+        let title = if !tamil_name.is_empty() {
+            format!("{tamil_name} ({english_name})")
+        } else {
+            english_name.clone()
+        };
+        let mut subjects = vec![english_name.clone()];
+        if !tamil_name.is_empty() && tamil_name != english_name {
+            subjects.push(tamil_name.clone());
+        }
+
+        books.push(BookMeta {
+            id: file_id,
+            title,
+            author: String::new(),
+            year,
+            date_iso,
+            date_display,
+            volume,
+            pages_spec,
+            acc_no: String::new(),
+            place: String::new(),
+            publisher: String::new(),
+            subjects,
+            periodical_ta: tamil_name,
+            periodical_en: english_name,
+        });
+    }
     books
 }
 
