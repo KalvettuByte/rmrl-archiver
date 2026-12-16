@@ -98,7 +98,7 @@ Digitized official publications hosted under [rmrl.in/en/dl/official-publication
 ## Roadmap (What's Next)
 
 - **Completed:** Uploaded all **1,324 Official Publications** volumes (`27.26 GB`: `286` Colonial Records + `1,038` Madras Assembly Debates) to Archive.org under `@KalvettuByte`.
-- **In Progress:** Archiving **77 Tamil Periodicals** (`13,391 / 13,577` issues downloaded; Stage 2 compression running).
+- **In Progress:** Archiving **77 Tamil Periodicals** (`13,576 / 13,577` issues downloaded; Stage 2 compression running).
 - Inspect and archive remaining RMRL Digital Library tabs (**Personal Collections**, **Research Papers**) using the same modular Rust + Python pipeline.
 
 ---
@@ -110,7 +110,7 @@ Digitized Tamil periodicals hosted under [rmrl.in/en/dl/periodicals](https://rmr
 | Metric | Details |
 | :--- | :--- |
 | **Source URL** | [rmrl.in/en/dl/periodicals](https://rmrl.in/en/dl/periodicals) |
-| **Catalogued / Accessible** | **13,391 / 13,577** issues (`337,330` total catalog pages; `186` issues have `NO_MANIFEST` on RMRL CloudFront) |
+| **Catalogued / Accessible** | **13,576 / 13,577** issues (`337,330` total catalog pages; `185` `NO_MANIFEST` issues recovered via `standalone/recover_periodicals_no_manifest.py`, `1` issue `118352_19270127_004_024` has `HTTP 403` on page 12/14 on RMRL CloudFront) |
 | **Pipeline Status** | Stage 1 Download complete; Stage 2 Lossless Compression running (`--in-place` linearization next) |
 | **Creator / Publisher** | `Roja Muthiah Research Library` / `Roja Muthiah Research Library (RMRL)` |
 | **Languages** | `tam` + `eng` (`Tamil, English`) |
@@ -230,6 +230,8 @@ rmrl-archiver/
 │   └── fetch_and_rename_ia.py             # Remote catalog metadata synchronizer
 ├── verification/
 │   └── verify_rmrl_final.py               # Whole-archive page parity and linearization verifier
+├── standalone/
+│   └── recover_periodicals_no_manifest.py # Standalone recovery for NO_MANIFEST Periodicals issues
 ├── old-archived/                          # Legacy Python v1 downloader & compressor (archived)
 │   ├── downloader/download_rmrl.py
 │   └── compression/{optimize_archive.py, lossless_compressor.py}
