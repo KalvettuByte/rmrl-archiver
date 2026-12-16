@@ -38,18 +38,23 @@ def save_state_atomic(path: Path, state: dict) -> None:
     tmp.replace(path)
 
 
-def collect_pending(input_dir: Path, output_dir: Path) -> list[Path]:
-    """Return input PDFs that do not yet have a non-empty output file."""
+def collect_pending(input_dir: Path, output_dir: Path, in_place: bool = False, completed: dict | None = None) -> list[Path]:
+    """Return input PDFs that still need linearization."""
     pending: list[Path] = []
+    done_map = completed or {}
     for entry in os.scandir(input_dir):
         if not entry.is_file():
             continue
         name = entry.name
         if not name.endswith(".pdf") or name.startswith(".tmp_"):
             continue
-        dst = output_dir / name
-        if dst.exists() and dst.stat().st_size > 1000:
-            continue
+        if in_place:
+            if name in done_map:
+                continue
+        else:
+            dst = output_dir / name
+            if dst.exists() and dst.stat().st_size > 1000:
+                continue
         pending.append(Path(entry.path))
     pending.sort(key=lambda p: p.stat().st_size)
     return pending
@@ -122,14 +127,17 @@ def main() -> None:
         "-w", "--workers", type=int, default=8, help="Parallel worker threads (default: 8)"
     )
     parser.add_argument(
+        "--in-place", action="store_true", help="Allow --input-dir == --output-dir using atomic temp replacement"
+    )
+    parser.add_argument(
         "--dry-run", action="store_true", help="Inspect files and Fast-Web-View status without writing"
     )
     args = parser.parse_args()
 
     src_resolved = args.input_dir.resolve()
     dst_resolved = args.output_dir.resolve()
-    if src_resolved == dst_resolved:
-        print("Error: --input-dir and --output-dir must be distinct so sources stay read-only.", file=sys.stderr)
+    if src_resolved == dst_resolved and not args.in_place:
+        print("Error: --input-dir and --output-dir must be distinct unless --in-place is set.", file=sys.stderr)
         sys.exit(1)
     if not src_resolved.is_dir():
         print(f"Error: input directory not found: {src_resolved}", file=sys.stderr)
@@ -146,7 +154,7 @@ def main() -> None:
 
     signal.signal(signal.SIGINT, on_sigint)
 
-    pending = collect_pending(src_resolved, dst_resolved)
+    pending = collect_pending(src_resolved, dst_resolved, in_place=args.in_place, completed=state.get("completed_files"))
     print("=" * 90)
     print("  RMRL STANDALONE FAST-WEB-VIEW LINEARIZER (RECOMPRESS_FLATE=FALSE / ZERO IMAGE LOSS)")
     print(f"  Input: {src_resolved} | Output: {dst_resolved} | Pending: {len(pending)} | Workers: {args.workers}")
