@@ -62,7 +62,7 @@ The extraction and assembly pipeline was developed using Claude Opus 5.5 and Son
 
 ---
 
-## Archive Snapshot — Main Tamil Books
+## What has been archived: Main Tamil Books
 
 | Metric | Details |
 | :--- | :--- |
@@ -78,7 +78,7 @@ The extraction and assembly pipeline was developed using Claude Opus 5.5 and Son
 
 ---
 
-## Archive Snapshot — Official Publications
+## Archived: Official Publications
 
 Digitized official publications hosted under [rmrl.in/en/dl/official-publications](https://rmrl.in/en/dl/official-publications), comprising two sub-collections:
 
@@ -98,7 +98,111 @@ Digitized official publications hosted under [rmrl.in/en/dl/official-publication
 ## Roadmap (What's Next)
 
 - **Completed:** Uploaded all **1,324 Official Publications** volumes (`27.26 GB`: `286` Colonial Records + `1,038` Madras Assembly Debates) to Archive.org under `@KalvettuByte`.
-- Inspect and archive remaining RMRL Digital Library tabs (**Periodicals**, **Personal Collections**, **Research Papers**) using the same modular Rust + Python pipeline.
+- **In Progress:** Archiving **77 Tamil Periodicals** (`13,391 / 13,577` issues downloaded; Stage 2 compression running).
+- Inspect and archive remaining RMRL Digital Library tabs (**Personal Collections**, **Research Papers**) using the same modular Rust + Python pipeline.
+
+---
+
+## Archiving (In Progress): Periodicals
+
+Digitized Tamil periodicals hosted under [rmrl.in/en/dl/periodicals](https://rmrl.in/en/dl/periodicals), spanning **`1863` – `2024`** across **77 publications**:
+
+| Metric | Details |
+| :--- | :--- |
+| **Source URL** | [rmrl.in/en/dl/periodicals](https://rmrl.in/en/dl/periodicals) |
+| **Catalogued / Accessible** | **13,391 / 13,577** issues (`337,330` total catalog pages; `186` issues have `NO_MANIFEST` on RMRL CloudFront) |
+| **Pipeline Status** | Stage 1 Download complete; Stage 2 Lossless Compression running (`--in-place` linearization next) |
+| **Creator / Publisher** | `Roja Muthiah Research Library` / `Roja Muthiah Research Library (RMRL)` |
+| **Languages** | `tam` + `eng` (`Tamil, English`) |
+| **PDF Filename (`ia_key`)** | `RMRL_Periodical_[RMRL_ID] - [Tamil_Name] ([English_Name]) - [Vol_Date].pdf` ($\le 200$ bytes UTF-8) |
+| **IA Display Title** | `RMRL_Periodical_[Tamil_Name] ([English_Name]) - [Vol_Date]` |
+| **IA Item Identifier** | `rmrl-periodical-[000001]-[english-slug-vol-date]` ($\le 100$ ASCII chars, e.g. `rmrl-periodical-000001-asoka-vol-1-no-3-mar-1948`) |
+| **Archive.org Collection & Tag** | Community Texts (`opensource`), tag `rmrl-periodical` |
+
+<details>
+<summary>Full Index of All 77 RMRL Periodicals (13,577 catalogued issues)</summary>
+
+| # | Tamil Name | English Transliteration | Issues | Years |
+| :-: | :--- | :--- | :-: | :--- |
+| 1 | அசோகா | Asoka | 1 | 1948 |
+| 2 | அருணோதயம் | Arunodayam | 143 | 1863–1911 |
+| 3 | அஜந்தா | Ajanta | 9 | 1947–1955 |
+| 4 | ஆதி திராவிடன் | Adi Dravidan | 8 | 1920 |
+| 5 | உமா | Uma | 16 | 1955–1987 |
+| 6 | ஊழியன் | Oozhiyan | 573 | 1925–1939 |
+| 7 | கமலாஸனி | Kamalasani | 2 | 1915 |
+| 8 | கலாநிதி | Kalanidhi | 4 | 1942–1943 |
+| 9 | கலாநிலயம் | Kalanilayam | 381 | 1928–1935 |
+| 10 | கலைமகள் | Kalaimagal | 59 | 1913–1919 |
+| 11 | கற்பகம் | Karpagam | 2 | 1916 |
+| 12 | காதம்பரி | Kadambari | 3 | 1948–1949 |
+| 13 | கிருஷிகன் | Krishikan | 1 | 1909 |
+| 14 | குமரன் | Kumaran | 1,062 | 1923–1948 |
+| 15 | குமரிமலர் | Kumarimalar | 335 | 1943–1985 |
+| 16 | க்ஷத்திரிய மித்திரன் | Kshatriya Mitran | 24 | 1922–1925 |
+| 17 | சக்தி | Shakthi | 116 | 1939–1954 |
+| 18 | சத்தியவர்த்தமானி | Sathiya Varthamani | 12 | 1953–1954 |
+| 19 | சிந்தாமணி | Chintamani | 46 | 1924–1930 |
+| 20 | சிவாகமவித்யா | Sivagama Vidya | 3 | 1939–1941 |
+| 21 | சிவாஜி | Sivaji | 975 | 1945–1979 |
+| 22 | சுகுண சுந்தரம் | Suguna Sundaram | 11 | 1902–1903 |
+| 23 | சுதேசமித்திரன் | Swadesamitran | 433 | 1931–1956 |
+| 24 | செங்குந்த மித்திரன் | Senguntha Mitran | 32 | 1929–1933 |
+| 25 | செம்மலர் | Semmalar | 251 | 1970–2017 |
+| 26 | சைவசாஸ்திர பரிபாலனம் | Saiva Sastra Paripalanam | 14 | 1940–1941 |
+| 27 | சைவப் பிரகாசம் | Saiva Prakasam | 4 | 1916–1917 |
+| 28 | சைவம் | Saivam | 97 | 1915–1924 |
+| 29 | ஞாயிறு | Gnayiru | 2 | 1933 |
+| 30 | ஞானசம்பந்தம் | Gnanasambandam | 112 | 1942–1957 |
+| 31 | ஞானபாநு | Gnanabanu | 12 | 1913–1914 |
+| 32 | ஞானமிர்தம் | Gnanamirtham | 1 | 1892 |
+| 33 | தமிழகம் | Tamilagam | 10 | 1903–1908 |
+| 34 | தமிழரசு | Tamilarasu | 7 | 1923–1924 |
+| 35 | தமிழர் நேசன் | Tamilar Nesan | 80 | 1917–1925 |
+| 36 | தமிழியல் | Tamilial (Journal of Tamil Studies) | 98 | 1972–2024 |
+| 37 | தமிழ் நாடு | Tamil Nadu | 14 | 1947–1948 |
+| 38 | தமிழ் முரசு | Tamil Murasu | 29 | 1947–1950 |
+| 39 | தமிழ்மகவு | Tamilmagavu | 11 | 1917–1918 |
+| 40 | தனவைசிய ஊழியன் | Dhanavaisiya Oozhiyan | 241 | 1920–1925 |
+| 41 | திராவிடநாடு | Dravida Nadu | 916 | 1942–1963 |
+| 42 | திராவிடன் | Dravidan | 53 | 1955–1957 |
+| 43 | திருநாவுக்கரசு | Thirunavukkarasu | 9 | 1905–1906 |
+| 44 | திருப்புகழமிர்தம் | Thiruppugazhamirtham | 206 | 1936–1957 |
+| 45 | திருமகள் | Thirumagal | 18 | 1942–1946 |
+| 46 | தீக்கதிர் | Theekathir | 1,669 | 1963–1977 |
+| 47 | தென்றல் | Thendral | 151 | 1954–1957 |
+| 48 | தேனீ | Theni | 1 | 1905 |
+| 49 | தொழிலாசிரியன் | Thozhilasiriyan | 4 | 1926 |
+| 50 | நச்சினார்க்கினியன் | Nachinarkkiniyan | 16 | 1926–1927 |
+| 51 | நம் நாடு | Nam Nadu | 1,283 | 1953–1957 |
+| 52 | நவசக்தி | Navasakthi | 337 | 1920–1938 |
+| 53 | நூருல் இஸ்லாம் | Noorul Islam | 50 | 1939–1947 |
+| 54 | பாரத மணி | Bharatha Mani | 141 | 1938–1948 |
+| 55 | பாரிஜாதம் | Parijatham | 23 | 1946–1950 |
+| 56 | பித்தன் | Pithan | 9 | 1929–1930 |
+| 57 | பேசும்படம் | Pesumpadam | 281 | 1944–1992 |
+| 58 | பொது நலம் | Podhu Nalam | 37 | 1924–1925 |
+| 59 | போர்வாள் | Porvaal | 178 | 1947–1952 |
+| 60 | மங்கை | Mangai | 20 | 1945–1948 |
+| 61 | மன்றம் | Manram | 126 | 1953–1957 |
+| 62 | மாதர் மறுமணம் | Madhar Marumanam | 29 | 1936–1939 |
+| 63 | மார்க்சிஸ்ட் | Marxist | 384 | 1989–2021 |
+| 64 | முத்தாரம் | Muthaaram | 10 | 1956–1957 |
+| 65 | முரசொலி | Murasoli | 185 | 1954–1957 |
+| 66 | மேழிச்செல்வம் | Mezhichelvam | 67 | 1944–1953 |
+| 67 | யாதவமித்திரன் | Yadhava Mitran | 12 | 1930–1931 |
+| 68 | லக்ஷ்மி | Lakshmi | 30 | 1923–1927 |
+| 69 | விவேக சிந்தாமணி | Viveka Chintamani | 164 | 1892–1918 |
+| 70 | வைசியமித்திரன் | Vaisiya Mitran | 418 | 1911–1920 |
+| 71 | ஜகன்மோகினி | Jaganmohini | 21 | 1932–1942 |
+| 72 | ஜநவிநோதிநி | Janavinodhini | 69 | 1874–1888 |
+| 73 | ஜன சக்தி | Janasakthi | 1,261 | 1938–1972 |
+| 74 | ஹரிஸமய திவாகரம் | Harisamaya Divakaram | 76 | 1924–1934 |
+| 75 | சிவநேசன் | Sivanesan | 2 | 1933–1934 |
+| 76 | பஞ்சாமிர்தம் | Panchamirtham | 19 | 1924–1925 |
+| 77 | முஸ்லிம் முரசு | Muslim Murasu | 68 | 1948–1957 |
+
+</details>
 
 ---
 
@@ -111,10 +215,10 @@ rmrl-archiver/
 │   ├── Cargo.lock
 │   └── crates/
 │       ├── rmrl-pdf/src/lib.rs            # Lossless PDF builder + Indexed/NoFilter/Level-7 optimizer
-│       ├── rmrl-download/src/             # main.rs, catalog.rs, naming.rs (--collection + manifest)
+│       ├── rmrl-download/src/             # main.rs, catalog.rs, naming.rs, periodicals_translit.rs
 │       └── rmrl-compress/src/main.rs      # Parallel read-only lossless PDF compressor
 ├── linearize/
-│   └── linearize_pdfs.py                  # Standalone Fast Web View linearizer (recompress_flate=False)
+│   └── linearize_pdfs.py                  # Standalone Fast Web View linearizer (--in-place supported)
 ├── metadata/
 │   ├── embed_metadata_batch.py            # In-memory batch DocInfo and XMP metadata injector
 │   ├── enrich_manifest.py                 # Manifest catalog enrichment utility
@@ -149,19 +253,19 @@ python -m venv .venv
 source .venv/bin/activate  # On Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
-# 1. Download (books | colonial-records | madras-assembly-debates)
-./rust/target/release/rmrl-download --collection colonial-records -o ./raw -s ./download_state.json --manifest-file ./ia_upload_manifest.json
+# 1. Download (books | colonial-records | madras-assembly-debates | periodicals)
+./rust/target/release/rmrl-download --collection periodicals -o ./raw -s ./download_state.json --manifest-file ./ia_upload_manifest.json
 
 # 2. Lossless compress (source directory stays read-only)
 ./rust/target/release/rmrl-compress -i ./raw -o ./optimized -s ./optimization_state.json
 
-# 3. Embed metadata & 4. Linearize for Fast Web View
+# 3. Embed metadata & 4. Linearize for Fast Web View (--in-place avoids duplicating optimized/ into final/)
 python metadata/embed_metadata_batch.py -b ./optimized -m ./ia_upload_manifest.json -s ./metadata_embed_state.json
-python linearize/linearize_pdfs.py -i ./optimized -o ./final -s ./linearize_state.json
+python linearize/linearize_pdfs.py -i ./optimized -o ./optimized --in-place -s ./linearize_state.json
 
 # 5. Verify & 6. Upload to Internet Archive
-python verification/verify_rmrl_final.py --books-dir ./final
-python uploader/upload_to_ia_parallel.py --manifest ./ia_upload_manifest.json --data-dir ./final --workers 4
+python verification/verify_rmrl_final.py --books-dir ./optimized --raw-dir ./raw
+python uploader/upload_to_ia_parallel.py --manifest ./ia_upload_manifest.json --data-dir ./optimized --workers 16
 ```
 
 ---
