@@ -21,6 +21,7 @@ if sys.stdout.encoding != 'utf-8':
 MANIFEST_FILE = Path("./ia_upload_manifest.json")
 STATE_FILE = Path("./metadata_embed_state.json")
 OPTIMIZED_DIR = Path("./optimized")
+OUTPUT_DIR = None
 
 # 10 GB Batch Target Settings
 BATCH_TARGET_GB = 10.0
@@ -156,10 +157,11 @@ def process_item_in_ram(item: dict) -> dict:
 
 def main():
     import argparse
-    global MANIFEST_FILE, STATE_FILE, OPTIMIZED_DIR, BATCH_TARGET_GB, BATCH_BYTES_LIMIT, WORKER_THREADS, LINEARIZE_OUTPUT
+    global MANIFEST_FILE, STATE_FILE, OPTIMIZED_DIR, OUTPUT_DIR, BATCH_TARGET_GB, BATCH_BYTES_LIMIT, WORKER_THREADS, LINEARIZE_OUTPUT
 
     parser = argparse.ArgumentParser(description="RMRL 10 GB Discrete Batch Metadata Embedder")
-    parser.add_argument("--books-dir", "-b", type=Path, default=Path("./optimized"), help="Directory of PDFs to embed metadata into")
+    parser.add_argument("--books-dir", "-b", type=Path, default=Path("./optimized"), help="Directory of PDFs to read from")
+    parser.add_argument("--output-dir", "-o", type=Path, default=None, help="Optional separate output directory (defaults to --books-dir)")
     parser.add_argument("--manifest", "-m", type=Path, default=Path("./ia_upload_manifest.json"), help="Manifest JSON path")
     parser.add_argument("--state-file", "-s", type=Path, default=Path("./metadata_embed_state.json"), help="State file path")
     parser.add_argument("--batch-gb", type=float, default=10.0, help="In-memory batch limit in GB (default: 10.0)")
@@ -168,6 +170,8 @@ def main():
     args = parser.parse_args()
 
     OPTIMIZED_DIR = args.books_dir
+    OUTPUT_DIR = args.output_dir if args.output_dir is not None else args.books_dir
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     MANIFEST_FILE = args.manifest
     STATE_FILE = args.state_file
     BATCH_TARGET_GB = args.batch_gb
@@ -301,7 +305,7 @@ def main():
         # -------------------------------------------------------------
         # PHASE 3: SEQUENTIAL BATCH WRITE & ATOMIC REPLACE (HDD WRITE-ONLY)
         # -------------------------------------------------------------
-        print(f"\n [PHASE 3/3: HDD WRITE & ATOMIC REPLACE] Sequentially saving verified PDFs to {OPTIMIZED_DIR}...", flush=True)
+        print(f"\n [PHASE 3/3: WRITE & ATOMIC REPLACE] Sequentially saving verified PDFs to {OUTPUT_DIR}...", flush=True)
         print("                     >>> HDD IS WRITE-ONLY (No Read-Write Conflicts) <<<", flush=True)
         t_write_start = time.time()
         batch_written = 0
@@ -311,7 +315,7 @@ def main():
                 continue
 
             fn = item["filename"]
-            local_path = OPTIMIZED_DIR / fn
+            local_path = OUTPUT_DIR / fn
             tmp_out = local_path.with_name(f".tmp_meta_{uuid.uuid4().hex[:6]}_{local_path.name}")
 
             try:
