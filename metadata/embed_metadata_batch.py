@@ -27,6 +27,7 @@ BATCH_TARGET_GB = 10.0
 BATCH_BYTES_LIMIT = int(BATCH_TARGET_GB * 1024**3)
 MIN_FREE_RAM_GB = 4.0
 WORKER_THREADS = 10
+LINEARIZE_OUTPUT = False
 
 class MEMORYSTATUSEX(ctypes.Structure):
     _fields_ = [
@@ -120,7 +121,15 @@ def process_item_in_ram(item: dict) -> dict:
             pdf.docinfo['/Title'] = str(item['title'])
 
             out_buf = io.BytesIO()
-            pdf.save(out_buf, recompress_flate=False, object_stream_mode=pikepdf.ObjectStreamMode.preserve)
+            if LINEARIZE_OUTPUT:
+                pdf.save(
+                    out_buf,
+                    recompress_flate=False,
+                    linearize=True,
+                    object_stream_mode=pikepdf.ObjectStreamMode.generate,
+                )
+            else:
+                pdf.save(out_buf, recompress_flate=False, object_stream_mode=pikepdf.ObjectStreamMode.preserve)
             opt_data = out_buf.getvalue()
 
         # Discard raw input buffer in RAM immediately as completed
@@ -130,7 +139,8 @@ def process_item_in_ram(item: dict) -> dict:
         # Verify modified output in RAM
         with pikepdf.open(io.BytesIO(opt_data)) as chk:
             author_ok = bool(chk.docinfo.get('/Author')) if custom_creator else ('/Author' not in chk.docinfo)
-            if len(chk.pages) == orig_pages and author_ok and chk.docinfo.get('/Title'):
+            lin_ok = (not LINEARIZE_OUTPUT) or chk.is_linearized
+            if len(chk.pages) == orig_pages and author_ok and chk.docinfo.get('/Title') and lin_ok:
                 item['opt_data'] = opt_data
                 item['success'] = True
             else:
@@ -146,7 +156,7 @@ def process_item_in_ram(item: dict) -> dict:
 
 def main():
     import argparse
-    global MANIFEST_FILE, STATE_FILE, OPTIMIZED_DIR, BATCH_TARGET_GB, BATCH_BYTES_LIMIT, WORKER_THREADS
+    global MANIFEST_FILE, STATE_FILE, OPTIMIZED_DIR, BATCH_TARGET_GB, BATCH_BYTES_LIMIT, WORKER_THREADS, LINEARIZE_OUTPUT
 
     parser = argparse.ArgumentParser(description="RMRL 10 GB Discrete Batch Metadata Embedder")
     parser.add_argument("--books-dir", "-b", type=Path, default=Path("./optimized"), help="Directory of PDFs to embed metadata into")
@@ -154,6 +164,7 @@ def main():
     parser.add_argument("--state-file", "-s", type=Path, default=Path("./metadata_embed_state.json"), help="State file path")
     parser.add_argument("--batch-gb", type=float, default=10.0, help="In-memory batch limit in GB (default: 10.0)")
     parser.add_argument("--workers", "-w", type=int, default=10, help="Parallel worker threads (default: 10)")
+    parser.add_argument("--linearize", action="store_true", help="Also linearize (Fast Web View) in the same pass")
     args = parser.parse_args()
 
     OPTIMIZED_DIR = args.books_dir
@@ -162,6 +173,7 @@ def main():
     BATCH_TARGET_GB = args.batch_gb
     BATCH_BYTES_LIMIT = int(BATCH_TARGET_GB * 1024**3)
     WORKER_THREADS = args.workers
+    LINEARIZE_OUTPUT = args.linearize
 
     # Pin process strictly to 6 P-Cores (0-5) and 4 E-Cores (6-9) [Affinity Mask: 0x3FF]
     try:
@@ -325,6 +337,7 @@ def main():
                 tmp_out.replace(local_path)
                 state["completed"][fn] = {
                     "rmrl_id": item["rmrl_id"],
+                    "linearized": LINEARIZE_OUTPUT,
                     "time": time.strftime("%Y-%m-%d %H:%M:%S")
                 }
                 batch_written += 1
