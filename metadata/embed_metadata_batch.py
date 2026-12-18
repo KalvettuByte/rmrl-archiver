@@ -3,10 +3,12 @@ import sys
 import io
 import time
 import json
+import queue
 import uuid
 import signal
 import ctypes
 import gc
+import threading
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import pikepdf
@@ -155,6 +157,155 @@ def process_item_in_ram(item: dict) -> dict:
 
     return item
 
+def run_stream_pipeline(manifest, state, total_items, shutdown_fn):
+    """Overlapped cross-drive pipeline: F: reader -> CPU worker pool -> E: writer."""
+    completed_set = set(state.get("completed", {}).keys())
+    pending_items = [item for item in manifest if item["filename"] not in completed_set]
+    print("=" * 95, flush=True)
+    print(" ⚡ STREAMING OVERLAPPED PIPELINE (READER + CPU POOL + WRITER SIMULTANEOUSLY)", flush=True)
+    print(f" Source: {OPTIMIZED_DIR} -> Dest: {OUTPUT_DIR}", flush=True)
+    print(f" Pending: {len(pending_items):,} / {total_items:,} | Workers: {WORKER_THREADS} | Linearize: {LINEARIZE_OUTPUT}", flush=True)
+    print("=" * 95, flush=True)
+    if not pending_items:
+        return 0
+
+    read_q: queue.Queue = queue.Queue(maxsize=48)
+    write_q: queue.Queue = queue.Queue(maxsize=64)
+    inflight_bytes = 0
+    inflight_lock = threading.Lock()
+    max_inflight_bytes = int(min(BATCH_BYTES_LIMIT, 6.0 * 1024**3))
+    sentinel = object()
+
+    def reader_loop():
+        nonlocal inflight_bytes
+        for item in pending_items:
+            if shutdown_fn():
+                break
+            fn = item["filename"]
+            src_path = OPTIMIZED_DIR / fn
+            if not src_path.exists():
+                continue
+            try:
+                sz = src_path.stat().st_size
+            except Exception:
+                continue
+            while not shutdown_fn():
+                with inflight_lock:
+                    if inflight_bytes + sz <= max_inflight_bytes or inflight_bytes == 0:
+                        inflight_bytes += sz
+                        break
+                time.sleep(0.02)
+            if shutdown_fn():
+                break
+            try:
+                raw_bytes = src_path.read_bytes()
+                item_copy = dict(item)
+                item_copy["raw_data"] = raw_bytes
+                item_copy["orig_bytes"] = len(raw_bytes)
+                read_q.put(item_copy)
+            except Exception as e:
+                with inflight_lock:
+                    inflight_bytes = max(0, inflight_bytes - sz)
+                print(f" [WARN] Failed reading {fn}: {e}", flush=True)
+        for _ in range(WORKER_THREADS):
+            read_q.put(sentinel)
+
+    def worker_loop():
+        while True:
+            item = read_q.get()
+            if item is sentinel:
+                read_q.task_done()
+                break
+            res = process_item_in_ram(item)
+            write_q.put(res)
+            read_q.task_done()
+
+    t_start = time.time()
+    written_session = 0
+    written_bytes = 0
+
+    reader_t = threading.Thread(target=reader_loop, daemon=True)
+    worker_ts = [threading.Thread(target=worker_loop, daemon=True) for _ in range(WORKER_THREADS)]
+    reader_t.start()
+    for wt in worker_ts:
+        wt.start()
+
+    def monitor_workers():
+        for wt in worker_ts:
+            wt.join()
+        write_q.put(sentinel)
+
+    mon_t = threading.Thread(target=monitor_workers, daemon=True)
+    mon_t.start()
+
+    while True:
+        item = write_q.get()
+        if item is sentinel:
+            write_q.task_done()
+            break
+        orig_b = item.get("orig_bytes", 0)
+        fn = item["filename"]
+        try:
+            if not item.get("success"):
+                print(f"   [ERR] RAM process failed for {fn}: {item.get('err')}", flush=True)
+                continue
+            dest_path = OUTPUT_DIR / fn
+            tmp_out = dest_path.with_name(f".tmp_meta_{uuid.uuid4().hex[:6]}_{dest_path.name}")
+            try:
+                opt_data = item["opt_data"]
+                with open(tmp_out, "wb") as f_out:
+                    f_out.write(opt_data)
+                item["opt_data"] = None
+                del opt_data
+
+                with pikepdf.open(tmp_out) as chk:
+                    custom_creator = str(item.get("creator", "")).strip()
+                    if custom_creator:
+                        assert chk.docinfo.get("/Author"), "Missing Author"
+                    else:
+                        assert "/Author" not in chk.docinfo, "Author present"
+                    assert chk.docinfo.get("/Title"), "Missing title"
+                    if LINEARIZE_OUTPUT:
+                        assert chk.is_linearized, "Not linearized"
+
+                tmp_out.replace(dest_path)
+                state["completed"][fn] = {
+                    "rmrl_id": item["rmrl_id"],
+                    "linearized": LINEARIZE_OUTPUT,
+                    "time": time.strftime("%Y-%m-%d %H:%M:%S"),
+                }
+                written_session += 1
+                written_bytes += orig_b
+                if written_session % 50 == 0:
+                    save_state(state)
+                if written_session % 100 == 0:
+                    el = max(0.1, time.time() - t_start)
+                    mb_s = (written_bytes / (1024 * 1024)) / el
+                    print(
+                        f" [STREAM] Done: {len(state['completed']):,}/{total_items:,} (+{written_session:,} session, "
+                        f"{written_bytes/(1024**3):.2f} GB) | {mb_s:.1f} MB/s | Free RAM: {get_free_system_ram_gb():.1f} GB",
+                        flush=True,
+                    )
+            except Exception as e:
+                if tmp_out.exists():
+                    try:
+                        tmp_out.unlink()
+                    except Exception:
+                        pass
+                print(f"   [ERR] Write/Verify failed for {fn}: {e}.", flush=True)
+        finally:
+            with inflight_lock:
+                inflight_bytes = max(0, inflight_bytes - orig_b)
+            write_q.task_done()
+
+    reader_t.join()
+    mon_t.join()
+    save_state(state)
+    el = max(0.1, time.time() - t_start)
+    print(f"\n ✓ Stream complete: {written_session:,} books ({written_bytes/(1024**3):.2f} GB) in {el:.1f}s (~{(written_bytes/(1024*1024))/el:.1f} MB/s).", flush=True)
+    return written_session
+
+
 def main():
     import argparse
     global MANIFEST_FILE, STATE_FILE, OPTIMIZED_DIR, OUTPUT_DIR, BATCH_TARGET_GB, BATCH_BYTES_LIMIT, WORKER_THREADS, LINEARIZE_OUTPUT
@@ -167,6 +318,7 @@ def main():
     parser.add_argument("--batch-gb", type=float, default=10.0, help="In-memory batch limit in GB (default: 10.0)")
     parser.add_argument("--workers", "-w", type=int, default=10, help="Parallel worker threads (default: 10)")
     parser.add_argument("--linearize", action="store_true", help="Also linearize (Fast Web View) in the same pass")
+    parser.add_argument("--stream", action="store_true", help="Overlap read/CPU/write across separate drives (--output-dir required)")
     args = parser.parse_args()
 
     OPTIMIZED_DIR = args.books_dir
@@ -217,6 +369,19 @@ def main():
         shutdown = True
 
     signal.signal(signal.SIGINT, handle_sigint)
+
+    if args.stream:
+        if OUTPUT_DIR.resolve() == OPTIMIZED_DIR.resolve():
+            print("Error: --stream requires distinct --output-dir so read and write do not contend.", file=sys.stderr)
+            sys.exit(1)
+        total_session_completed = run_stream_pipeline(manifest, state, total_items, lambda: shutdown)
+        save_state(state)
+        print("\n" + "=" * 95, flush=True)
+        print(" 🏁 METADATA EMBEDDING STREAM PIPELINE FINISHED / PAUSED", flush=True)
+        print(f" Books Processed this Session : {total_session_completed:,}", flush=True)
+        print(f" Total Completed Overall       : {len(state.get('completed', {})):,} / {total_items:,}", flush=True)
+        print("=" * 95, flush=True)
+        return
 
     batch_number = 0
     total_session_completed = 0
