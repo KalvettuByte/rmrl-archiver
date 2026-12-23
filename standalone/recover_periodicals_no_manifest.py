@@ -26,7 +26,7 @@ INVALID_FS_CHARS = re.compile(r'[\\/*?:"<>|]')
 
 
 def sanitize_filename(name: str, max_chars: int = 160) -> str:
-    """Mirror Rust `naming::sanitize_filename` for Windows/Linux parity."""
+    """Mirror `downloader/naming.py` `sanitize_filename` for Windows/Linux parity."""
     mapped = INVALID_FS_CHARS.sub("_", name)
     collapsed = " ".join(mapped.split())
     trimmed = collapsed[:max_chars].strip()

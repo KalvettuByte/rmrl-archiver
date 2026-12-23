@@ -4,6 +4,7 @@ Preserving the digital collections of the **Roja Muthiah Research Library (RMRL)
 
 - **Main Tamil Books preserved:** 14,191 (`231.42 GiB`, compressed losslessly and linearized)
 - **Official Publications preserved:** 1,324 volumes (`27.26 GB`: 286 Colonial Records + 1,038 Madras Assembly Debates)
+- **Tamil Periodicals preserved:** 13,576 / 13,577 issues across 77 publications (`166.01 GB` optimized PDFs, `337,330` catalog pages)
 - **Preservation standard:** Bit-for-bit lossless (zero lossy compression, pixel-verified, Fast Web View linearized)
 - **Destination:** [Internet Archive](https://archive.org/details/@kalvettubyte) under `@KalvettuByte`
 
@@ -31,22 +32,22 @@ NOTE: Updates to rmrl.in website may cause change in structure of website thus m
 The workflow is divided into five modular stages, moving from catalog discovery to storage verification.
 
 ### 1. Catalog Extraction & Image Ingestion 
-Rather than relying on browser automation, the downloader queries the Next.js React Server Components stream using internal routing headers. This pulls structured JSON manifests for every catalog volume directly from the server. High-resolution page scans are retrieved from the CloudFront CDN using a pooled HTTP session with automatic retries and exponential backoff. Raw image byte streams are then wrapped directly into PDF containers without any decoding or re-compression of the original images (via `rmrl-download` in Rust, or `img2pdf` in the archived v1 script).
+Rather than relying on browser automation, `downloader/download_rmrl.py` queries the Next.js React Server Components stream using internal routing headers. This pulls structured JSON manifests for every catalog volume directly from the server. High-resolution page scans are retrieved from the CloudFront CDN using a pooled HTTP session with automatic retries and exponential backoff. Raw image byte streams are then wrapped directly into PDF containers without any decoding or re-compression of the original images (`compressor/pdf_engine.py` with `img2pdf` + `pikepdf`). Issues that omit `config.js` on CloudFront are recovered via `standalone/recover_periodicals_no_manifest.py`.
 
 ### 2. Lossless Optimization and Compression
-In v1, an in-memory Python batch processor handled all 14,191 Books (`297.5 GB` -> `231.42 GiB`, saving `66.1 GB`). In v2, lossless compression was rewritten in Rust (`rmrl-compress`, strictly read-only on `raw/` so source scans are never deleted) after discovering that Python's `mode='P'` NumPy LUT could overwrite indexed RGB color palettes on historical plates/maps:
-- `Gray8` (<256 shades) and `RGB8` (<=256 colors) scans are packed into dense indexed palettes and checked pixel-for-byte against the original image buffer.
-- `Indexed` and continuous-tone images are compressed using PNG `NoFilter` / `Adaptive` spatial prediction at deflate level 7.
-- Loose dictionary objects and cross-reference tables are compressed using DEFLATE.
+`compressor/compress_pdfs.py` (backed by `compressor/pdf_engine.py`, strictly read-only on `raw/` so source scans are never deleted) optimizes eligible image streams in parallel across worker processes while verifying pixel-for-pixel equality against the original buffers:
+- `Gray8` (<256 shades) and `RGB8` (<=256 colors) scans are packed into dense indexed palettes (`numpy` LUT + `Indexed`/`DeviceRGB`) and checked pixel-for-byte against the original image buffer.
+- `Indexed` and continuous-tone images are compressed using PNG `NoFilter` / `Adaptive` spatial prediction (`Predictor 15`) at deflate level 7.
+- Loose dictionary objects and cross-reference tables are compressed using DEFLATE object streams.
 Any file or image stream that does not shrink retains its original bytes.
 
-### 3. Metadata Embedding 
-Books and official publications downloaded from the web viewer lack rich archival headers. `embed_metadata_batch.py` updates internal PDF headers across batches in RAM:
+### 3. Metadata Embedding & Fast Web View Linearization
+Books, official publications, and periodicals downloaded from the web viewer lack rich archival headers. `metadata/embed_metadata_batch.py` updates internal PDF headers across batches in RAM (and supports `--linearize --stream` for single-pass overlapped SSD streaming + Fast Web View):
 - Document Info dictionaries (`/Title`, `/Author`, `/Subject`) and Adobe XMP Dublin Core streams (`dc:title`, `dc:creator`, `dc:date`, `dc:language`, `dc:subject`, `dc:identifier`, `dc:description`) are injected with RMRL catalog attribution.
-- For Books, linguistic transliteration is powered by `rmrl-tanglish`.
+- For Periodicals, all 77 Tamil titles are mapped via `downloader/periodicals_translit.py`.
 
-### 4. Fast Web View Linearization
-`linearize/linearize_pdfs.py` runs as a dedicated standalone post-processing stage after metadata embedding (`pikepdf` with `recompress_flate=False`, `linearize=True`, and object stream compaction), ensuring every final PDF supports immediate first-page streaming over web connections without altering any compressed image payload.
+### 4. Standalone Linearization
+`linearize/linearize_pdfs.py` can also run as a standalone post-processing stage (`pikepdf` with `recompress_flate=False`, `linearize=True`, and object stream compaction, `--in-place` supported), ensuring every final PDF supports immediate first-page streaming over web connections without altering any compressed image payload.
 
 ### 5. Cloud Ingestion & S3 Synchronization 
 Files are uploaded concurrently to the Internet Archive using its S3-compatible endpoints (`upload_to_ia_parallel.py`). Filenames are sanitized and constrained in UTF-8 byte length while preserving full native titles, dates, call numbers, locations, and collection tags in Archive.org metadata.
@@ -95,23 +96,15 @@ Digitized official publications hosted under [rmrl.in/en/dl/official-publication
 
 ---
 
-## Roadmap (What's Next)
-
-- **Completed:** Uploaded all **1,324 Official Publications** volumes (`27.26 GB`: `286` Colonial Records + `1,038` Madras Assembly Debates) to Archive.org under `@KalvettuByte`.
-- **In Progress:** Archiving **77 Tamil Periodicals** (`13,576 / 13,577` issues downloaded; Stage 2 compression running).
-- Inspect and archive remaining RMRL Digital Library tabs (**Personal Collections**, **Research Papers**) using the same modular Rust + Python pipeline.
-
----
-
-## Archiving (In Progress): Periodicals
+## Archived: Periodicals
 
 Digitized Tamil periodicals hosted under [rmrl.in/en/dl/periodicals](https://rmrl.in/en/dl/periodicals), spanning **`1863` – `2024`** across **77 publications**:
 
 | Metric | Details |
 | :--- | :--- |
 | **Source URL** | [rmrl.in/en/dl/periodicals](https://rmrl.in/en/dl/periodicals) |
-| **Catalogued / Accessible** | **13,576 / 13,577** issues (`337,330` total catalog pages; `185` `NO_MANIFEST` issues recovered via `standalone/recover_periodicals_no_manifest.py`, `1` issue `118352_19270127_004_024` has `HTTP 403` on page 12/14 on RMRL CloudFront) |
-| **Pipeline Status** | Stage 1 Download complete; Stage 2 Lossless Compression running (`--in-place` linearization next) |
+| **Preserved / Catalogued** | **13,576 / 13,577** issues (`337,330` total catalog pages; `185` `NO_MANIFEST` issues recovered via `standalone/recover_periodicals_no_manifest.py`, `1` issue `118352_19270127_004_024` has `HTTP 403` on page 12/14 on RMRL CloudFront) |
+| **Final Payload & Status** | **`166.01 GB`** optimized, metadata-embedded, Fast-Web-View linearized PDFs — **Completed & uploaded to Archive.org** (`@KalvettuByte`) |
 | **Creator / Publisher** | `Roja Muthiah Research Library` / `Roja Muthiah Research Library (RMRL)` |
 | **Languages** | `tam` + `eng` (`Tamil, English`) |
 | **PDF Filename (`ia_key`)** | `RMRL_Periodical_[RMRL_ID] - [Tamil_Name] ([English_Name]) - [Vol_Date].pdf` ($\le 200$ bytes UTF-8) |
@@ -206,21 +199,29 @@ Digitized Tamil periodicals hosted under [rmrl.in/en/dl/periodicals](https://rmr
 
 ---
 
+## Roadmap (What's Next)
+
+- **Completed:** Uploaded **14,191 Main Tamil Books** (`231.42 GiB`), **1,324 Official Publications** (`27.26 GB`: `286` Colonial Records + `1,038` Madras Assembly Debates), and **13,576 Tamil Periodicals** (`166.01 GB` across `77` publications) to Archive.org under `@KalvettuByte`.
+- Inspect and archive remaining RMRL Digital Library tabs (**Personal Collections**, **Research Papers**) using the same modular Python pipeline.
+
+---
+
 ## Codebase Directory
 
 ```text
 rmrl-archiver/
-├── rust/
-│   ├── Cargo.toml
-│   ├── Cargo.lock
-│   └── crates/
-│       ├── rmrl-pdf/src/lib.rs            # Lossless PDF builder + Indexed/NoFilter/Level-7 optimizer
-│       ├── rmrl-download/src/             # main.rs, catalog.rs, naming.rs, periodicals_translit.rs
-│       └── rmrl-compress/src/main.rs      # Parallel read-only lossless PDF compressor
+├── downloader/
+│   ├── download_rmrl.py                   # Concurrent downloader & lossless PDF assembler
+│   ├── catalog.py                         # Next.js RSC stream & CloudFront config.js parsers
+│   ├── naming.py                          # Filename sanitization & <= 200-byte S3 key clamping
+│   └── periodicals_translit.py            # 77-title Tamil-to-English transliteration & IA slug helpers
+├── compressor/
+│   ├── pdf_engine.py                      # Lossless PDF builder + Indexed/Predictor-15 optimizer
+│   └── compress_pdfs.py                   # Parallel read-only lossless PDF compressor
 ├── linearize/
 │   └── linearize_pdfs.py                  # Standalone Fast Web View linearizer (--in-place supported)
 ├── metadata/
-│   ├── embed_metadata_batch.py            # In-memory batch DocInfo and XMP metadata injector
+│   ├── embed_metadata_batch.py            # In-memory/streaming DocInfo, XMP & --linearize injector
 │   ├── enrich_manifest.py                 # Manifest catalog enrichment utility
 │   └── sync_ia_metadata.py                # Dublin Core metadata updater for live items
 ├── uploader/
@@ -232,7 +233,7 @@ rmrl-archiver/
 │   └── verify_rmrl_final.py               # Whole-archive page parity and linearization verifier
 ├── standalone/
 │   └── recover_periodicals_no_manifest.py # Standalone recovery for NO_MANIFEST Periodicals issues
-├── old-archived/                          # Legacy Python v1 downloader & compressor (archived)
+├── old-archived/                          # Legacy Python v1 scripts (archived)
 │   ├── downloader/download_rmrl.py
 │   └── compression/{optimize_archive.py, lossless_compressor.py}
 ├── requirements.txt                       # Project Python dependencies
@@ -247,23 +248,19 @@ rmrl-archiver/
 git clone https://github.com/KalvettuByte/rmrl-archiver.git
 cd rmrl-archiver
 
-# Build Rust Stage 1 & Stage 2 binaries
-cargo build --manifest-path rust/Cargo.toml --release
-
-# Create isolated Python environment for metadata, linearization, verification, and upload
+# Create isolated Python environment
 python -m venv .venv
 source .venv/bin/activate  # On Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
 # 1. Download (books | colonial-records | madras-assembly-debates | periodicals)
-./rust/target/release/rmrl-download --collection periodicals -o ./raw -s ./download_state.json --manifest-file ./ia_upload_manifest.json
+python downloader/download_rmrl.py --collection periodicals -o ./raw -s ./download_state.json --manifest-file ./ia_upload_manifest.json
 
 # 2. Lossless compress (source directory stays read-only)
-./rust/target/release/rmrl-compress -i ./raw -o ./optimized -s ./optimization_state.json
+python compressor/compress_pdfs.py -i ./raw -o ./optimized -s ./optimization_state.json
 
-# 3. Embed metadata & 4. Linearize for Fast Web View (--in-place avoids duplicating optimized/ into final/)
-python metadata/embed_metadata_batch.py -b ./optimized -m ./ia_upload_manifest.json -s ./metadata_embed_state.json
-python linearize/linearize_pdfs.py -i ./optimized -o ./optimized --in-place -s ./linearize_state.json
+# 3. Embed metadata & 4. Linearize for Fast Web View (single-pass --linearize --stream or standalone)
+python metadata/embed_metadata_batch.py -b ./optimized -m ./ia_upload_manifest.json -s ./metadata_embed_state.json --linearize --stream
 
 # 5. Verify & 6. Upload to Internet Archive
 python verification/verify_rmrl_final.py --books-dir ./optimized --raw-dir ./raw
