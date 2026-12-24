@@ -20,8 +20,14 @@ except ImportError:
     def to_tanglish(text: str) -> str:
         return text
 
-RAW_OUT = r"G:\ai-vibecoding\rmrl-downloader\ia_live_catalog_raw.json"
-RENAMED_OUT = r"G:\ai-vibecoding\rmrl-downloader\ia_live_items_renamed.json"
+def _as_str(val) -> str:
+    if isinstance(val, list):
+        return "; ".join(str(x).strip() for x in val if str(x).strip())
+    return str(val or "").strip()
+
+
+RAW_OUT = os.path.join(".", "ia_live_catalog_raw.json")
+RENAMED_OUT = os.path.join(".", "ia_live_items_renamed.json")
 
 def fetch_and_process():
     query = 'uploader:kalvettubyte@gmail.com'
@@ -47,8 +53,8 @@ def fetch_and_process():
     
     for item in raw_items:
         ident = item.get('identifier', '')
-        tamil_title = (item.get('title') or '').strip()
-        tamil_creator = (item.get('creator') or '').strip()
+        tamil_title = _as_str(item.get('title'))
+        tamil_creator = _as_str(item.get('creator'))
         year = str(item.get('year', '')).strip()
         
         # Clean placeholder creators

@@ -24,7 +24,7 @@ except ImportError:
 # Default configuration
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_MANIFEST = os.path.join(SCRIPT_DIR, "ia_upload_manifest.json")
-DEFAULT_DATA_DIR = r"E:\EXTRA-BOOKS\ROJA-MUTHIAH-DIG-LIB-RMRL.IN"
+DEFAULT_DATA_DIR = os.path.join(".", "optimized")
 DEFAULT_STATE_FILE = os.path.join(SCRIPT_DIR, "ia_upload_state.json")
 
 # Synchronization locks
@@ -60,7 +60,7 @@ def save_json_atomic(path, data):
         json.dump(data, f, ensure_ascii=False, indent=2)
     os.replace(tmp_path, path)
 
-def make_safe_key(rmrl_id, creator, title, year, max_bytes=210):
+def make_safe_key(rmrl_id, creator, title, year, max_bytes=200):
     suffix = f" ({year}).pdf" if year and str(year) != "N/A" else ".pdf"
     prefix = f"{rmrl_id} - "
     if creator and creator != "Unknown":
@@ -110,6 +110,7 @@ def upload_single_book(item_meta, data_dir, retries=5, dry_run=False):
         "mediatype": "texts",
         "collection": "opensource",
         "publisher": item_meta.get("publisher", "Roja Muthiah Research Library (RMRL)"),
+        "contributor": "Roja Muthiah Research Library",
         "source": "https://rmrl.in",
         "subject": item_meta.get("subject", "Tamil literature; RMRL; Roja Muthiah Research Library; Tamil books"),
         "description": full_desc,
@@ -223,6 +224,10 @@ def main():
     total_books = len(manifest)
     state = load_json_safe(args.state_file)
     completed_ids = {k for k, v in state.items() if v.get("status") == "completed"}
+
+    if total_books == 0:
+        safe_print("[*] Manifest is empty; nothing to upload.")
+        return
 
     safe_print(f"[*] Manifest: {total_books} total books.")
     safe_print(f"[*] Target directory: {args.data_dir}")

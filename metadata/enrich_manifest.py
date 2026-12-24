@@ -48,10 +48,13 @@ def process_manifest(input_path, output_path):
         
         raw_name = f"{ia_id} - {author_part_en}{tanglish_title} -- {author_part_ta}{tamil_title}"
         safe_name = sanitize_filename(raw_name)
-        if len(safe_name) > 220:
-            safe_name = safe_name[:220].strip()
+        suffix = f" ({year}).pdf" if year else ".pdf"
+        max_bytes = 200 - len(suffix.encode("utf-8"))
+        encoded = safe_name.encode("utf-8")
+        if len(encoded) > max_bytes:
+            safe_name = encoded[:max_bytes].decode("utf-8", "ignore").rstrip()
             
-        item['bilingual_filename'] = f"{safe_name} ({year}).pdf" if year else f"{safe_name}.pdf"
+        item['bilingual_filename'] = f"{safe_name}{suffix}"
         
     print(f"Writing enriched manifest to {output_path}...")
     with open(output_path, 'w', encoding='utf-8') as f:
@@ -60,6 +63,6 @@ def process_manifest(input_path, output_path):
     print("Done! Enriched 100% of items successfully with rmrl-tanglish.")
 
 if __name__ == '__main__':
-    manifest_in = r"G:\ai-vibecoding\rmrl-downloader\ia_upload_manifest.json.bak"
-    manifest_out = r"G:\ai-vibecoding\rmrl-downloader\ia_upload_manifest.json"
+    manifest_in = sys.argv[1] if len(sys.argv) > 1 else os.path.join(".", "ia_upload_manifest.json.bak")
+    manifest_out = sys.argv[2] if len(sys.argv) > 2 else os.path.join(".", "ia_upload_manifest.json")
     process_manifest(manifest_in, manifest_out)

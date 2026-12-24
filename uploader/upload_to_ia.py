@@ -22,7 +22,7 @@ except ImportError:
 # Default configuration
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_MANIFEST = os.path.join(SCRIPT_DIR, "ia_upload_manifest.json")
-DEFAULT_DATA_DIR = r"E:\EXTRA-BOOKS\ROJA-MUTHIAH-DIG-LIB-RMRL.IN"
+DEFAULT_DATA_DIR = os.path.join(".", "optimized")
 DEFAULT_STATE_FILE = os.path.join(SCRIPT_DIR, "ia_upload_state.json")
 
 # Graceful termination flag
@@ -51,7 +51,7 @@ def save_json_atomic(path, data):
         json.dump(data, f, ensure_ascii=False, indent=2)
     os.replace(tmp_path, path)
 
-def make_safe_key(rmrl_id, creator, title, year, max_bytes=210):
+def make_safe_key(rmrl_id, creator, title, year, max_bytes=200):
     suffix = f" ({year}).pdf" if year and str(year) != "N/A" else ".pdf"
     prefix = f"{rmrl_id} - "
     if creator and creator != "Unknown":
@@ -60,7 +60,8 @@ def make_safe_key(rmrl_id, creator, title, year, max_bytes=210):
     fixed_bytes = len((prefix + suffix).encode("utf-8"))
     avail_bytes = max_bytes - fixed_bytes
     if avail_bytes < 20:
-        return f"rmrl_{rmrl_id:05d}_{year}.pdf"
+        id_slug = f"{rmrl_id:05d}" if isinstance(rmrl_id, int) else str(rmrl_id)
+        return f"rmrl_{id_slug}_{year}.pdf"
     
     title_bytes = title.encode("utf-8")
     if len(title_bytes) > avail_bytes:
@@ -94,10 +95,11 @@ def upload_single_book(item_meta, data_dir, retries=5, dry_run=False):
         "creator": item_meta.get("creator", "Unknown"),
         "date": str(item_meta.get("year", "")),
         "year": str(item_meta.get("year", "")),
-        "language": "tam",
+        "language": item_meta.get("language", "tam"),
         "mediatype": "texts",
         "collection": "opensource",
-        "publisher": "Roja Muthiah Research Library (RMRL)",
+        "publisher": item_meta.get("publisher", "Roja Muthiah Research Library (RMRL)"),
+        "contributor": "Roja Muthiah Research Library",
         "source": "https://rmrl.in",
         "subject": item_meta.get("subject", "Tamil literature; RMRL; Roja Muthiah Research Library; Tamil books"),
         "description": full_desc,
@@ -105,7 +107,7 @@ def upload_single_book(item_meta, data_dir, retries=5, dry_run=False):
         "sponsor": "KalvettuByte"
     }
 
-    safe_key = make_safe_key(
+    safe_key = item_meta.get("ia_key") or make_safe_key(
         item_meta.get("rmrl_id", 0),
         item_meta.get("creator", ""),
         item_meta.get("title", ""),
@@ -165,17 +167,7 @@ def main():
 
     # Load state
     state = load_json_safe(args.state_file)
-    # Ensure book 1 is marked as completed if not recorded yet
-    if "rmrl_00001_1897" not in state:
-        state["rmrl_00001_1897"] = {
-            "rmrl_id": 1,
-            "status": "completed",
-            "uploaded_at": "2026-11-22T09:47:00Z",
-            "note": "Test flight verified"
-        }
-        save_json_atomic(args.state_file, state)
-
-    completed_ids = {k for k, v in state.items() if v.get("status") == "completed"}
+    completed_ids = {k for k, v in state.items() if isinstance(v, dict) and v.get("status") == "completed"}
     print(f"[*] Previously completed: {len(completed_ids)} / {total_books}")
 
     uploaded_this_session = 0

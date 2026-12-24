@@ -1,4 +1,4 @@
-﻿"""RMRL Concurrent Python Downloader & Lossless PDF Assembler.
+"""RMRL Concurrent Python Downloader & Lossless PDF Assembler.
 
 Uses `requests.Session` connection pooling, `ThreadPoolExecutor` concurrency,
 and `compressor.pdf_engine` lossless PDF assembly and verification.
@@ -370,10 +370,12 @@ def build_manifest_entries(collection: CollectionKind, state: dict[str, Any]) ->
             "date": meta_tmp.date_iso or meta_tmp.year,
             "year": meta_tmp.year,
             "language": language,
-            "publisher": meta_tmp.publisher or "Roja Muthiah Research Library (RMRL)",
+            "contributor": "Roja Muthiah Research Library",
             "subject": "; ".join(all_subjects),
             "description": build_description(collection, order_index, meta_tmp),
         }
+        if meta_tmp.publisher:
+            record["publisher"] = meta_tmp.publisher
         if meta_tmp.place:
             record["location"] = meta_tmp.place
         if meta_tmp.acc_no:
@@ -521,6 +523,14 @@ def main() -> int:
 
     signal.signal(signal.SIGINT, _on_sigint)
     session = build_http_session()
+    thread_local = threading.local()
+
+    def get_worker_session() -> requests.Session:
+        s = getattr(thread_local, "session", None)
+        if s is None:
+            s = build_http_session(pool_size=max(32, args.workers * 2))
+            thread_local.session = s
+        return s
 
     print("=" * 90)
     print(f"  RMRL PYTHON CONCURRENT ARCHIVER ({collection.value}) | ZERO-LOSS LOSSLESS PDF")
@@ -549,7 +559,7 @@ def main() -> int:
         nonlocal archived_count
         try:
             filename, pages, rate = process_single_book(
-                session, collection, book, output_dir, args.workers, shutdown
+                get_worker_session(), collection, book, output_dir, args.workers, shutdown
             )
             if pages > 0:
                 sz = (output_dir / filename).stat().st_size
@@ -588,10 +598,10 @@ def main() -> int:
                     }
                     state["total_bytes"] = sum(e["size"] for e in state["completed_books"].values())
                     save_json_atomic(state_file, state)
-                    if manifest_file is not None:
-                        save_json_atomic(manifest_file, build_manifest_entries(collection, state))
                     archived_count += 1
                     done_n = archived_count
+                    if manifest_file is not None and done_n % 25 == 0:
+                        save_json_atomic(manifest_file, build_manifest_entries(collection, state))
                 ia_suffix = f" | IA: {ia_identifier}" if ia_identifier else ""
                 print(
                     f"  [OK SAVED] [{book.id}] {filename} ({sz / (1024 * 1024):.2f} MB, "

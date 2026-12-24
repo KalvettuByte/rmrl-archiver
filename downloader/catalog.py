@@ -197,10 +197,18 @@ def _collect_subjects(obj: dict[str, Any]) -> list[str]:
 def _parse_periodical_date_iso(date_display: str, year_fallback: str) -> str:
     tokens = date_display.split()
     if len(tokens) == 3:
-        m = _MONTH_MAP.get(tokens[1].strip().rstrip(".").lower())
-        day_digits = "".join(c for c in tokens[0] if c.isdigit())
-        if m and day_digits and len(tokens[2]) == 4 and tokens[2].isdigit():
-            return f"{tokens[2]}-{m}-{int(day_digits):02d}"
+        t0, t1, t2 = tokens[0].strip(), tokens[1].strip(), tokens[2].strip()
+        if len(t2) == 4 and t2.isdigit():
+            # Format: "10 Sept. 1954"
+            m = _MONTH_MAP.get(t1.rstrip(".").lower())
+            day_digits = "".join(c for c in t0 if c.isdigit())
+            if m and day_digits:
+                return f"{t2}-{m}-{int(day_digits):02d}"
+            # Format: "Sept. 10, 1954"
+            m = _MONTH_MAP.get(t0.rstrip(".").lower())
+            day_digits = "".join(c for c in t1.rstrip(",") if c.isdigit())
+            if m and day_digits:
+                return f"{t2}-{m}-{int(day_digits):02d}"
     if len(tokens) == 2:
         m = _MONTH_MAP.get(tokens[0].strip().rstrip(".").lower())
         if m and len(tokens[1]) == 4 and tokens[1].isdigit():

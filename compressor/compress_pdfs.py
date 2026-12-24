@@ -1,4 +1,4 @@
-﻿"""RMRL Zero-Data-Loss Parallel PDF Optimizer (pure Python).
+"""RMRL Zero-Data-Loss Parallel PDF Optimizer (pure Python).
 
 Reads raw PDFs strictly read-only (never deletes originals), applies lossless
 Indexed palette packing + PNG Predictor 15 + object/xref stream compression,

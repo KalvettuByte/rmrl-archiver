@@ -107,7 +107,7 @@ def process_item_in_ram(item: dict) -> dict:
                 elif 'dc:creator' in meta:
                     del meta['dc:creator']  # Author strictly blank when omitted (v1 Books)
                 if dt:
-                    meta['dc:date'] = dt
+                    meta['dc:date'] = [dt]
                 if yr.isdigit():
                     meta['xmp:CreateDate'] = f"{yr}-01-01T00:00:00Z"
                 meta['pdf:Producer'] = "Roja Muthiah Research Library (RMRL)"
@@ -159,8 +159,11 @@ def process_item_in_ram(item: dict) -> dict:
 
 def run_stream_pipeline(manifest, state, total_items, shutdown_fn):
     """Overlapped cross-drive pipeline: F: reader -> CPU worker pool -> E: writer."""
-    completed_set = set(state.get("completed", {}).keys())
-    pending_items = [item for item in manifest if item["filename"] not in completed_set]
+    state.setdefault("completed", {})
+    state.setdefault("failed", {})
+    completed_set = set(state["completed"].keys())
+    failed_set = set(state["failed"].keys())
+    pending_items = [item for item in manifest if item["filename"] not in completed_set and item["filename"] not in failed_set]
     print("=" * 95, flush=True)
     print(" ⚡ STREAMING OVERLAPPED PIPELINE (READER + CPU POOL + WRITER SIMULTANEOUSLY)", flush=True)
     print(f" Source: {OPTIMIZED_DIR} -> Dest: {OUTPUT_DIR}", flush=True)
@@ -259,6 +262,7 @@ def run_stream_pipeline(manifest, state, total_items, shutdown_fn):
                 del opt_data
 
                 with pikepdf.open(tmp_out) as chk:
+                    assert len(chk.pages) == item["orig_pages"], "Page count mismatch"
                     custom_creator = str(item.get("creator", "")).strip()
                     if custom_creator:
                         assert chk.docinfo.get("/Author"), "Missing Author"
@@ -319,6 +323,7 @@ def main():
     parser.add_argument("--workers", "-w", type=int, default=10, help="Parallel worker threads (default: 10)")
     parser.add_argument("--linearize", action="store_true", help="Also linearize (Fast Web View) in the same pass")
     parser.add_argument("--stream", action="store_true", help="Overlap read/CPU/write across separate drives (--output-dir required)")
+    parser.add_argument("--cpu-affinity-mask", type=lambda x: int(x, 0), default=None, help="Optional Windows CPU affinity bitmask (e.g. 0x3FF)")
     args = parser.parse_args()
 
     OPTIMIZED_DIR = args.books_dir
@@ -331,15 +336,15 @@ def main():
     WORKER_THREADS = args.workers
     LINEARIZE_OUTPUT = args.linearize
 
-    # Pin process strictly to 6 P-Cores (0-5) and 4 E-Cores (6-9) [Affinity Mask: 0x3FF]
-    try:
-        from ctypes import wintypes
-        k32 = ctypes.windll.kernel32
-        k32.SetProcessAffinityMask.argtypes = [wintypes.HANDLE, ctypes.c_size_t]
-        k32.SetProcessAffinityMask.restype = wintypes.BOOL
-        k32.SetProcessAffinityMask(k32.GetCurrentProcess(), 0x3FF)
-    except Exception:
-        pass
+    if args.cpu_affinity_mask is not None and os.name == "nt":
+        try:
+            from ctypes import wintypes
+            k32 = ctypes.windll.kernel32
+            k32.SetProcessAffinityMask.argtypes = [wintypes.HANDLE, ctypes.c_size_t]
+            k32.SetProcessAffinityMask.restype = wintypes.BOOL
+            k32.SetProcessAffinityMask(k32.GetCurrentProcess(), args.cpu_affinity_mask)
+        except Exception:
+            pass
 
     if not MANIFEST_FILE.exists():
         print(f"[ERR] Manifest file {MANIFEST_FILE} not found!", flush=True)
@@ -358,7 +363,7 @@ def main():
     print(f" Total Archive Scope : {total_items:,} books", flush=True)
     print(f" Already Completed   : {len(state.get('completed', {})):,} books", flush=True)
     print(f" Target Batch Size   : ~{BATCH_TARGET_GB:.1f} GB per cycle", flush=True)
-    print(f" Concurrency         : {WORKER_THREADS} Parallel Workers (i5-14600K 6P + 4E)", flush=True)
+    print(f" Concurrency         : {WORKER_THREADS} Parallel Workers", flush=True)
     print(f" System Free RAM     : {get_free_system_ram_gb():.2f} GB", flush=True)
     print("=" * 95, flush=True)
 
@@ -391,7 +396,7 @@ def main():
         pending_items = [item for item in manifest if item["filename"] not in completed_set]
 
         if not pending_items:
-            print("\n🎉 All 14,191 books have their metadata embedded! Processing complete.", flush=True)
+            print(f"\n🎉 All {total_items:,} items have their metadata embedded! Processing complete.", flush=True)
             break
 
         batch_number += 1

@@ -6,7 +6,7 @@ Preserving the digital collections of the **Roja Muthiah Research Library (RMRL)
 - **Official Publications preserved:** 1,324 volumes (`27.26 GB`: 286 Colonial Records + 1,038 Madras Assembly Debates)
 - **Tamil Periodicals preserved:** 13,576 / 13,577 issues across 77 publications (`166.01 GB` optimized PDFs, `337,330` catalog pages)
 - **Preservation standard:** Bit-for-bit lossless (zero lossy compression, pixel-verified, Fast Web View linearized)
-- **Destination:** [Internet Archive](https://archive.org/details/@kalvettubyte) under `@KalvettuByte`
+- **Destination:** [Roja Muthiah Research Library Collection](https://archive.org/details/roja-muthiah-research-library) on Internet Archive (`@KalvettuByte`, `29,091` items, `876.46 GiB` incl. derivatives)
 
 ---
 
@@ -21,15 +21,15 @@ The official website (`rmrl.in`) provides access strictly through an in-browser 
 
 This pipeline was developed to download the full public collection and package it into standardized, high-performance archival PDFs suitable for researchers, epigraphists, and general readers.
 
-> **Note on existing Archive.org collection (`RojaMuthiah`):** An official [Roja Muthiah Research Library](https://archive.org/details/RojaMuthiah) collection (`1,965` items) already exists on Archive.org, but it covers only a small fraction of RMRL's online holdings and leaves out the bulk of the 14,191 Tamil books and Official Publications preserved here. Because external user accounts cannot upload directly into curated institutional collections without admin permissions, items here are deposited under `opensource` (Community Texts) with `Roja Muthiah Research Library` set as Creator/Publisher/Topics so they remain searchable and can be linked into `RojaMuthiah` or a dedicated collection later.
+> **Dedicated Archive.org Collection (`roja-muthiah-research-library`):** Archive.org staff curator Jeff Kaplan created the dedicated [Roja Muthiah Research Library](https://archive.org/details/roja-muthiah-research-library) collection (`patron-library-collection`) on December 24, 2026 to unify all **29,091** uploaded items (14,191 Tamil books, 286 Colonial Records, 1,038 Madras Assembly Debates, and 13,576 Tamil Periodicals). An older institutional [RojaMuthiah](https://archive.org/details/RojaMuthiah) collection (`1,965` items) also exists separately on Archive.org.
 
-NOTE: Updates to rmrl.in website may cause change in structure of website thus making this pipeline outdated.Kindly check the website for latest web structure
+NOTE: Updates to rmrl.in website may cause change in structure of website thus making this pipeline outdated. Kindly check the website for latest web structure.
 
 ---
 
 ## How It Works (The Archival Pipeline)
 
-The workflow is divided into five modular stages, moving from catalog discovery to storage verification.
+The workflow is divided into six modular stages, moving from catalog discovery to storage verification.
 
 ### 1. Catalog Extraction & Image Ingestion 
 Rather than relying on browser automation, `downloader/download_rmrl.py` queries the Next.js React Server Components stream using internal routing headers. This pulls structured JSON manifests for every catalog volume directly from the server. High-resolution page scans are retrieved from the CloudFront CDN using a pooled HTTP session with automatic retries and exponential backoff. Raw image byte streams are then wrapped directly into PDF containers without any decoding or re-compression of the original images (`compressor/pdf_engine.py` with `img2pdf` + `pikepdf`). Issues that omit `config.js` on CloudFront are recovered via `standalone/recover_periodicals_no_manifest.py`.
@@ -75,7 +75,7 @@ The extraction and assembly pipeline was developed using Claude Opus 5.5 and Son
 | **Full Bilingual Naming** | `[Catalog_ID] - [Tanglish_Author] - [Tanglish_Title] ([Tamil_Author] - [Tamil_Title]) ([Year]).pdf` |
 | **S3 File Key Ceiling** | Dynamically constrained to $\le 200$ bytes (prevents S3 key-split errors with 3-byte UTF-8 Tamil) |
 | **IA Item Identifier** | `rmrl_[Catalog_ID]_[Year]` (e.g. `rmrl_00001_1897`) |
-| **Archive.org Collection** | Community Texts (`opensource`) |
+| **Archive.org Collection** | [`roja-muthiah-research-library`](https://archive.org/details/roja-muthiah-research-library) (`patron-library-collection`) |
 
 ---
 
@@ -90,7 +90,7 @@ Digitized official publications hosted under [rmrl.in/en/dl/official-publication
 
 - **Creator:** `Roja Muthiah Research Library`
 - **Languages:** `eng` + `tam` (`English, Tamil` on both Colonial Records and Madras Assembly Debates for safety)
-- **Archive.org Collection:** Community Texts (`opensource`, with `Roja Muthiah Research Library` in Creator, Publisher, and Topics)
+- **Archive.org Collection:** [`roja-muthiah-research-library`](https://archive.org/details/roja-muthiah-research-library) (`patron-library-collection`)
 - **Filename Standard:** Leading RMRL `?id=` first (`[Id_book] - [Title] ([Year]).pdf` for Colonial Records; `[ID] - [Volume] - [Title].pdf` for Assembly Debates)
 - **Archive.org Tags:** `rmrl-publication-colonial-record` and `rmrl-publication-madras-assembly`
 
@@ -105,12 +105,12 @@ Digitized Tamil periodicals hosted under [rmrl.in/en/dl/periodicals](https://rmr
 | **Source URL** | [rmrl.in/en/dl/periodicals](https://rmrl.in/en/dl/periodicals) |
 | **Preserved / Catalogued** | **13,576 / 13,577** issues (`337,330` total catalog pages; `185` `NO_MANIFEST` issues recovered via `standalone/recover_periodicals_no_manifest.py`, `1` issue `118352_19270127_004_024` has `HTTP 403` on page 12/14 on RMRL CloudFront) |
 | **Final Payload & Status** | **`166.01 GB`** optimized, metadata-embedded, Fast-Web-View linearized PDFs — **Completed & uploaded to Archive.org** (`@KalvettuByte`) |
-| **Creator / Publisher** | `Roja Muthiah Research Library` / `Roja Muthiah Research Library (RMRL)` |
+| **Contributor / Publisher** | `contributor`: `Roja Muthiah Research Library` (`publisher`/`creator` set to verified historical presses/editors; remaining titles pending cover-image review) |
 | **Languages** | `tam` + `eng` (`Tamil, English`) |
 | **PDF Filename (`ia_key`)** | `RMRL_Periodical_[RMRL_ID] - [Tamil_Name] ([English_Name]) - [Vol_Date].pdf` ($\le 200$ bytes UTF-8) |
 | **IA Display Title** | `RMRL_Periodical_[Tamil_Name] ([English_Name]) - [Vol_Date]` |
 | **IA Item Identifier** | `rmrl-periodical-[000001]-[english-slug-vol-date]` ($\le 100$ ASCII chars, e.g. `rmrl-periodical-000001-asoka-vol-1-no-3-mar-1948`) |
-| **Archive.org Collection & Tag** | Community Texts (`opensource`), tag `rmrl-periodical` |
+| **Archive.org Collection & Tag** | [`roja-muthiah-research-library`](https://archive.org/details/roja-muthiah-research-library), tag `rmrl-periodical` |
 
 <details>
 <summary>Full Index of All 77 RMRL Periodicals (13,577 catalogued issues)</summary>
@@ -271,12 +271,18 @@ python uploader/upload_to_ia_parallel.py --manifest ./ia_upload_manifest.json --
 
 ## Internet Archive Deposit & Metadata Standard
 
-Every volume is uploaded to the **Internet Archive** with standardized Dublin Core metadata:
-- **Collection:** `opensource` (Community Texts)
+Every volume is deposited on the **Internet Archive** with standardized Dublin Core metadata:
+- **Collection:** [`roja-muthiah-research-library`](https://archive.org/details/roja-muthiah-research-library) (`patron-library-collection`, migrated from `opensource`)
 - **Format:** `texts`
-- **Language:** `tam`
-- **Identifier:** `rmrl_XXXXX_YYYY`
-- **Remote Filename:** Bilingual title constrained to $\le 200$ bytes
+- **Contributor (Holding Library):** `Roja Muthiah Research Library`
+- **Languages:** `tam` (Main Tamil Books), `tam` + `eng` (Periodicals), `eng` + `tam` (Official Publications)
+- **Identifiers:**
+  - Main Tamil Books: `rmrl_[Catalog_ID]_[Year]` (e.g. `rmrl_00001_1897`)
+  - Colonial Records: `rmrl-publication-colonial-record-000001` … `000288`
+  - Madras Assembly Debates: `rmrl-publication-madras-assembly-000001` … `001039`
+  - Tamil Periodicals: `rmrl-periodical-[000001]-[english-slug-vol-date]`
+- **Remote Filename:** Sanitized title constrained to $\le 200$ UTF-8 bytes
+- **Source / Scanner / Sponsor:** `https://rmrl.in` / `RMRL Digitization / Preserved by KalvettuByte` / `KalvettuByte`
 
 ---
 

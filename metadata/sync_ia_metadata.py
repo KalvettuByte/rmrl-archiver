@@ -16,7 +16,24 @@ except ImportError:
     def to_tanglish(text: str) -> str:
         return text
 
-OUTPUT_JSON = r"G:\ai-vibecoding\rmrl-downloader\ia_live_items_renamed.json"
+def _resp_ok(resp) -> bool:
+    if hasattr(resp, "status_code"):
+        return resp.status_code == 200
+    if hasattr(resp, "json"):
+        try:
+            return bool(resp.json().get("success"))
+        except Exception:
+            return False
+    return False
+
+
+def _as_str(val) -> str:
+    if isinstance(val, list):
+        return "; ".join(str(x).strip() for x in val if str(x).strip())
+    return str(val or "").strip()
+
+
+OUTPUT_JSON = os.path.join(".", "ia_live_items_renamed.json")
 
 def fetch_live_ia_items():
     query = 'uploader:kalvettubyte@gmail.com'
@@ -33,8 +50,8 @@ def build_bilingual_metadata(ia_items):
     print("Generating modern Tanglish titles using rmrl-tanglish...")
     for item in ia_items:
         ident = item.get('identifier')
-        tamil_title = (item.get('title') or '').strip()
-        tamil_creator = (item.get('creator') or '').strip()
+        tamil_title = _as_str(item.get('title'))
+        tamil_creator = _as_str(item.get('creator'))
         
         # Clean creator if it was placeholder
         if 'Unknown' in tamil_creator or 'Classical' in tamil_creator:
@@ -85,12 +102,13 @@ def patch_ia_metadata(renamed_items, delay=0.5):
             resp = item.modify_metadata({'title': new_title})
             
             # Check response
-            if hasattr(resp, 'status_code') and resp.status_code == 200:
+            if _resp_ok(resp):
                 print(f"[{i}/{len(renamed_items)}] SUCCESS: {ident} -> {new_title[:60]}...")
                 success += 1
             else:
-                print(f"[{i}/{len(renamed_items)}] APPLIED: {ident} -> {new_title[:60]}...")
-                success += 1
+                status = getattr(resp, 'status_code', 'unknown')
+                print(f"[{i}/{len(renamed_items)}] FAILED: {ident} (status={status})")
+                failed += 1
         except Exception as e:
             print(f"[{i}/{len(renamed_items)}] ERROR on {ident}: {e}")
             failed += 1
