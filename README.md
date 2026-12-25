@@ -5,6 +5,7 @@ Preserving the digital collections of the **Roja Muthiah Research Library (RMRL)
 - **Main Tamil Books preserved:** 14,191 (`231.42 GiB`, compressed losslessly and linearized)
 - **Official Publications preserved:** 1,324 volumes (`27.26 GB`: 286 Colonial Records + 1,038 Madras Assembly Debates)
 - **Tamil Periodicals preserved:** 13,576 / 13,577 issues across 77 publications (`166.01 GB` optimized PDFs, `337,330` catalog pages)
+- **Research Papers preserved:** 55 / 59 unique reachable papers (`222.58 MB` optimized PDFs, `1,147` pages: 38 Iravatham Mahadevan + 17 R. Balakrishnan; downloaded, verified & queued for IA upload)
 - **Preservation standard:** Bit-for-bit lossless (zero lossy compression, pixel-verified, Fast Web View linearized)
 - **Destination:** [Roja Muthiah Research Library Collection](https://archive.org/details/roja-muthiah-research-library) on Internet Archive (`@KalvettuByte`, `29,091` items, `876.46 GiB` incl. derivatives)
 
@@ -105,7 +106,7 @@ Digitized Tamil periodicals hosted under [rmrl.in/en/dl/periodicals](https://rmr
 | **Source URL** | [rmrl.in/en/dl/periodicals](https://rmrl.in/en/dl/periodicals) |
 | **Preserved / Catalogued** | **13,576 / 13,577** issues (`337,330` total catalog pages; `185` `NO_MANIFEST` issues recovered via `standalone/recover_periodicals_no_manifest.py`, `1` issue `118352_19270127_004_024` has `HTTP 403` on page 12/14 on RMRL CloudFront) |
 | **Final Payload & Status** | **`166.01 GB`** optimized, metadata-embedded, Fast-Web-View linearized PDFs — **Completed & uploaded to Archive.org** (`@KalvettuByte`) |
-| **Contributor / Publisher** | `contributor`: `Roja Muthiah Research Library` (`publisher`/`creator` set to verified historical presses/editors; remaining titles pending cover-image review) |
+| **Contributor / Publisher** | `contributor`: `Roja Muthiah Research Library` (`63` titles with verified historical `publisher`, `14` cleared/blank, `0` individual editors in `creator`) |
 | **Languages** | `tam` + `eng` (`Tamil, English`) |
 | **PDF Filename (`ia_key`)** | `RMRL_Periodical_[RMRL_ID] - [Tamil_Name] ([English_Name]) - [Vol_Date].pdf` ($\le 200$ bytes UTF-8) |
 | **IA Display Title** | `RMRL_Periodical_[Tamil_Name] ([English_Name]) - [Vol_Date]` |
@@ -199,10 +200,31 @@ Digitized Tamil periodicals hosted under [rmrl.in/en/dl/periodicals](https://rmr
 
 ---
 
+## Archived: Research Papers
+
+Digitized scholarly research papers hosted under [rmrl.in/en/dl/research-papers](https://rmrl.in/en/dl/research-papers), spanning **`1970` – `2018`** across **2 author collections**:
+
+| Sub-Collection | Source URL | Preserved / Listed | Raw → Optimized | Pages | Languages | IA Identifier Pattern |
+| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| **Iravatham Mahadevan Papers** | [research-papers/mahadevan](https://rmrl.in/en/dl/research-papers/mahadevan) | **38 / 42** *(3 empty `?id=`, 1 duplicate mislink)* | — | — | `eng` | `rmrl-research-mahadevan-01` … `38` |
+| **R. Balakrishnan Papers** | [research-papers/balakrishnan](https://rmrl.in/en/dl/research-papers/balakrishnan) | **17 / 17** | — | — | `eng` (14), `tam` (3) | `rmrl-research-balakrishnan-01` … `17` |
+| **Total** | [rmrl.in/en/dl/research-papers](https://rmrl.in/en/dl/research-papers) | **55 / 59** | **`275.53 MB` → `222.58 MB`** (`19.2%` saved) | **`1,147`** | `eng`, `tam` | Tag: `rmrl-research-paper` |
+
+- **Author (`creator`):** Exact scholar (`Iravatham Mahadevan` / `R. Balakrishnan`)
+- **Holding Library (`contributor`):** `Roja Muthiah Research Library`
+- **Publisher:** Left blank (omitted when not uniformly present in catalog)
+- **Source quirks documented & fixed:**
+  - `3` Mahadevan entries have empty `?id=` on RMRL's site (*Inscriptions and Graffiti on Pottery from Pattanam (2006)*, *The Indus Fish Swam in the Great Bath (2011)*, *Dravidian Proof of the Indus Script via the Rig Veda (2014)*).
+  - `rmrl-research-mahadevan-29`: RMRL's listing mislinked *"Aryan or Dravidian or Neither? (2002)"* to the 2006 *Muruku sign* PDF — verified page 1 visually and titled accurately as *A Note on the Muruku Sign of the Indus Script (2006)* (*IJDL Vol. XXXV No. 2, June 2006*).
+- **Status:** Downloaded, losslessly compressed, XMP/DocInfo metadata-embedded, Fast-Web-View linearized, and verified (`55/55 OK`). Upload to Archive.org queued (IA S3 returned temporary `503 Slow Down: total_tasks_queued exceeds global_limit`).
+
+---
+
 ## Roadmap (What's Next)
 
-- **Completed:** Uploaded **14,191 Main Tamil Books** (`231.42 GiB`), **1,324 Official Publications** (`27.26 GB`: `286` Colonial Records + `1,038` Madras Assembly Debates), and **13,576 Tamil Periodicals** (`166.01 GB` across `77` publications) to Archive.org under `@KalvettuByte`.
-- Inspect and archive remaining RMRL Digital Library tabs (**Personal Collections**, **Research Papers**) using the same modular Python pipeline.
+- **Completed:** Uploaded **14,191 Main Tamil Books** (`231.42 GiB`), **1,324 Official Publications** (`27.26 GB`: `286` Colonial Records + `1,038` Madras Assembly Debates), and **13,576 Tamil Periodicals** (`166.01 GB` across `77` publications) to [`roja-muthiah-research-library`](https://archive.org/details/roja-muthiah-research-library) on Archive.org (`@KalvettuByte`).
+- **Ready for IA upload:** **55 Research Papers** (`222.58 MB`, `1,147` pages: `38` Iravatham Mahadevan + `17` R. Balakrishnan).
+- Inspect and archive remaining RMRL Digital Library tab (**Personal Collections**) using the same modular Python pipeline.
 
 ---
 
@@ -253,7 +275,7 @@ python -m venv .venv
 source .venv/bin/activate  # On Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
-# 1. Download (books | colonial-records | madras-assembly-debates | periodicals)
+# 1. Download (books | colonial-records | madras-assembly-debates | periodicals | research-papers)
 python downloader/download_rmrl.py --collection periodicals -o ./raw -s ./download_state.json --manifest-file ./ia_upload_manifest.json
 
 # 2. Lossless compress (source directory stays read-only)
@@ -281,6 +303,7 @@ Every volume is deposited on the **Internet Archive** with standardized Dublin C
   - Colonial Records: `rmrl-publication-colonial-record-000001` … `000288`
   - Madras Assembly Debates: `rmrl-publication-madras-assembly-000001` … `001039`
   - Tamil Periodicals: `rmrl-periodical-[000001]-[english-slug-vol-date]`
+  - Research Papers: `rmrl-research-mahadevan-01` … `38`, `rmrl-research-balakrishnan-01` … `17`
 - **Remote Filename:** Sanitized title constrained to $\le 200$ UTF-8 bytes
 - **Source / Scanner / Sponsor:** `https://rmrl.in` / `RMRL Digitization / Preserved by KalvettuByte` / `KalvettuByte`
 
