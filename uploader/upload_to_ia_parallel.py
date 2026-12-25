@@ -78,6 +78,22 @@ def make_safe_key(rmrl_id, creator, title, year, max_bytes=200):
         return f"{prefix}{truncated_title}{suffix}"
     return f"{prefix}{title}{suffix}"
 
+_thread_local = threading.local()
+
+
+def get_ia_session():
+    session = getattr(_thread_local, "ia_session", None)
+    if session is None:
+        acc = os.environ.get("IA_ACCESS_KEY")
+        sec = os.environ.get("IA_SECRET_KEY")
+        if acc and sec:
+            session = ia.get_session({"s3": {"access": acc, "secret": sec}})
+        else:
+            session = ia.get_session()
+        _thread_local.ia_session = session
+    return session
+
+
 def upload_single_book(item_meta, data_dir, retries=5, dry_run=False):
     ia_id = item_meta["ia_identifier"]
     filename = item_meta["filename"]
@@ -134,7 +150,7 @@ def upload_single_book(item_meta, data_dir, retries=5, dry_run=False):
         if shutdown_requested:
             return False, "Aborted due to shutdown request", file_size_mb
         try:
-            item = ia.get_item(ia_id)
+            item = get_ia_session().get_item(ia_id)
             r = item.upload_file(
                 filepath,
                 key=safe_key,

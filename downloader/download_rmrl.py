@@ -490,7 +490,8 @@ def load_or_build_catalog_index(
                             timeout=20,
                         )
                         if er.status_code == 200:
-                            ym = _re.search(r",\s*((?:19|20)\d{2})\s*<", er.text)
+                            clean_html = _re.sub(r"<!--.*?-->", "", er.text)
+                            ym = _re.search(r",\s*((?:19|20)\d{2})\s*</div>", clean_html)
                             if ym:
                                 meta.year = ym.group(1)
                     except Exception:
