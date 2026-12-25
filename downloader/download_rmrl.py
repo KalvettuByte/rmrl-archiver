@@ -33,6 +33,7 @@ from downloader.catalog import (
     parse_config_js,
     parse_periodical_issues_rsc,
     parse_periodicals_index_html,
+    parse_research_papers_html,
 )
 from downloader.naming import (
     build_filename_for,
@@ -122,9 +123,15 @@ def fetch_book_manifest(
     collection: CollectionKind,
     book_id: str,
     shutdown: threading.Event,
+    acc_no: str = "",
 ) -> list[str]:
-    asset_path = collection.cloudfront_asset_path(book_id)
-    config_url = f"{CLOUDFRONT_BASE}/{asset_path}/javascript/config.js"
+    if collection == CollectionKind.RESEARCH_PAPERS:
+        base_url = collection.asset_base_url()
+        asset_path = quote(acc_no, safe="/")
+    else:
+        base_url = CLOUDFRONT_BASE
+        asset_path = collection.cloudfront_asset_path(book_id)
+    config_url = f"{base_url}/{asset_path}/javascript/config.js"
     for _ in range(3):
         if shutdown.is_set():
             return []
@@ -141,7 +148,7 @@ def fetch_book_manifest(
                 return []
             if resp.status_code != 200:
                 return []
-            return parse_config_js(asset_path, resp.text)
+            return parse_config_js(asset_path, resp.text, base_url=base_url)
         except Exception:
             time.sleep(0.5)
     return []
@@ -197,7 +204,7 @@ def process_single_book(
     if out_path.exists() and out_path.stat().st_size > 1000:
         return filename, 0, 0.0
 
-    page_urls = fetch_book_manifest(session, collection, meta.id, shutdown)
+    page_urls = fetch_book_manifest(session, collection, meta.id, shutdown, acc_no=meta.acc_no)
     if not page_urls:
         raise RuntimeError("NO_MANIFEST")
 
@@ -243,10 +250,12 @@ def build_description(collection: CollectionKind, order_index: int, meta: BookMe
     ]
     if collection == CollectionKind.PERIODICALS and meta.title:
         parts.append(f"Periodical: {meta.title}.")
+    elif collection == CollectionKind.RESEARCH_PAPERS and meta.author:
+        parts.append(f"Author: {meta.author}.")
     parts.append(f"Catalog ID: {meta.id}.")
-    if order_index > 0:
+    if order_index > 0 and collection != CollectionKind.RESEARCH_PAPERS:
         parts.append(f"Archive Order: #{order_index:06d}.")
-    if meta.acc_no:
+    if meta.acc_no and collection != CollectionKind.RESEARCH_PAPERS:
         parts.append(f"Shelf Mark: {meta.acc_no}.")
     if meta.place:
         parts.append(f"Place: {meta.place}.")
@@ -279,7 +288,9 @@ def build_manifest_entries(collection: CollectionKind, state: dict[str, Any]) ->
         order_index = entry.get("order_index") or 0
         ia_identifier = entry.get("ia_identifier", "")
         if not ia_identifier:
-            if collection == CollectionKind.PERIODICALS and order_index > 0:
+            if collection == CollectionKind.RESEARCH_PAPERS:
+                ia_identifier = item_id
+            elif collection == CollectionKind.PERIODICALS and order_index > 0:
                 ia_identifier = build_periodical_ia_identifier(
                     order_index,
                     entry.get("periodical_en", ""),
@@ -343,6 +354,16 @@ def build_manifest_entries(collection: CollectionKind, state: dict[str, Any]) ->
                 "Madras Legislative Assembly Debates",
                 "Official publications",
             ]
+        elif collection == CollectionKind.RESEARCH_PAPERS:
+            has_tamil = any("\u0B80" <= ch <= "\u0BFF" for ch in meta_tmp.title)
+            creator = meta_tmp.author or "Unknown"
+            language = "tam" if has_tamil else "eng"
+            base_subjects = [
+                "rmrl-research-paper",
+                "RMRL",
+                "Roja Muthiah Research Library",
+                "Research Papers",
+            ]
         else:
             creator = "Roja Muthiah Research Library"
             language = ["tam", "eng"]
@@ -378,7 +399,7 @@ def build_manifest_entries(collection: CollectionKind, state: dict[str, Any]) ->
             record["publisher"] = meta_tmp.publisher
         if meta_tmp.place:
             record["location"] = meta_tmp.place
-        if meta_tmp.acc_no:
+        if meta_tmp.acc_no and collection != CollectionKind.RESEARCH_PAPERS:
             record["call_number"] = meta_tmp.acc_no
         out.append(record)
 
@@ -445,6 +466,37 @@ def load_or_build_catalog_index(
                     entries.append(
                         {"order_index": len(entries) + 1, "page": 1, "meta": meta.to_dict()}
                     )
+    elif collection == CollectionKind.RESEARCH_PAPERS:
+        import re as _re
+        for sub_slug, s3_prefix, author in [
+            ("mahadevan", "RP/IM", "Iravatham Mahadevan"),
+            ("balakrishnan", "RP/BK", "R. Balakrishnan"),
+        ]:
+            if shutdown.is_set():
+                break
+            url = f"https://rmrl.in/en/dl/research-papers/{sub_slug}"
+            print(f"  [INDEX] Fetching {author} papers from {url} ...")
+            resp = session.get(url, timeout=25)
+            papers = parse_research_papers_html(resp.text, sub_slug, s3_prefix, author) if resp.status_code == 200 else []
+            # Fill missing year from /ebook?id=<raw_id> header `<Collection> / <Title>, <Year>`
+            for meta in papers:
+                if shutdown.is_set():
+                    break
+                if not meta.year:
+                    raw_id = meta.acc_no.split("/", 2)[2]
+                    try:
+                        er = session.get(
+                            f"https://rmrl.in/en/dl/research-papers/{sub_slug}/ebook?id={quote(raw_id)}",
+                            timeout=20,
+                        )
+                        if er.status_code == 200:
+                            ym = _re.search(r",\s*((?:19|20)\d{2})\s*<", er.text)
+                            if ym:
+                                meta.year = ym.group(1)
+                    except Exception:
+                        pass
+                entries.append({"order_index": len(entries) + 1, "page": 1, "meta": meta.to_dict()})
+            print(f"    -> {len(papers)} unique papers indexed for {author}")
     else:
         print(
             f"  [INDEX] Crawling pages 1..={scan_end_page} to lock sequential order_index (000001..N)..."
@@ -567,13 +619,14 @@ def main() -> int:
                     existing_on_disk[book.id] = filename
                     state["current_page"] = page
                     if order_index is not None:
-                        ia_identifier = (
-                            build_periodical_ia_identifier(
+                        if collection == CollectionKind.RESEARCH_PAPERS:
+                            ia_identifier = book.id
+                        elif collection == CollectionKind.PERIODICALS:
+                            ia_identifier = build_periodical_ia_identifier(
                                 order_index, book.periodical_en, book.volume, book.date_display
                             )
-                            if collection == CollectionKind.PERIODICALS
-                            else (collection.ia_identifier(order_index) or "")
-                        )
+                        else:
+                            ia_identifier = collection.ia_identifier(order_index) or ""
                     else:
                         ia_identifier = ""
                     state["completed_books"][book.id] = {

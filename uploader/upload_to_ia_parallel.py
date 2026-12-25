@@ -109,7 +109,6 @@ def upload_single_book(item_meta, data_dir, retries=5, dry_run=False):
         "language": item_meta.get("language", "tam"),
         "mediatype": "texts",
         "collection": "opensource",
-        "publisher": item_meta.get("publisher", "Roja Muthiah Research Library (RMRL)"),
         "contributor": "Roja Muthiah Research Library",
         "source": "https://rmrl.in",
         "subject": item_meta.get("subject", "Tamil literature; RMRL; Roja Muthiah Research Library; Tamil books"),
@@ -117,6 +116,8 @@ def upload_single_book(item_meta, data_dir, retries=5, dry_run=False):
         "scanner": "RMRL Digitization / Preserved by KalvettuByte",
         "sponsor": "KalvettuByte"
     }
+    if item_meta.get("publisher"):
+        metadata["publisher"] = str(item_meta["publisher"])
     if item_meta.get("call_number"):
         metadata["call_number"] = str(item_meta["call_number"])
     if item_meta.get("location"):

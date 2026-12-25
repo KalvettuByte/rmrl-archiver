@@ -44,6 +44,16 @@ def build_filename_for(collection: CollectionKind, meta: BookMeta) -> str:
         parts.append(meta.title.strip())
         return f"{sanitize_filename(' - '.join(parts), 160)}.pdf"
 
+    if collection == CollectionKind.RESEARCH_PAPERS:
+        parts = [meta.id]
+        if meta.author.strip():
+            parts.append(meta.author.strip())
+        parts.append(meta.title.strip())
+        base = " - ".join(parts)
+        if meta.year.strip():
+            base = f"{base} ({meta.year.strip()})"
+        return f"{sanitize_filename(base, 160)}.pdf"
+
     # CollectionKind.PERIODICALS
     segs = [f"RMRL_Periodical_{meta.id.strip()}", meta.title.strip()]
     if meta.volume.strip():
@@ -81,12 +91,12 @@ def make_safe_s3_key(filename: str, max_bytes: int = 200) -> str:
 
 
 def leading_item_id(filename: str) -> str | None:
-    """Extract a leading item ID prefix (e.g., `121569_19380301`) from a PDF filename."""
+    """Extract a leading item ID prefix (e.g., `121569_19380301` or `rmrl-research-mahadevan-01`)."""
     if " - " not in filename:
         return None
     raw_head = filename.split(" - ", 1)[0].strip()
     head = raw_head.removeprefix("RMRL_Periodical_")
-    if head and all(c.isascii() and (c.isalnum() or c == "_") for c in head) and any(c.isdigit() for c in head):
+    if head and all(c.isascii() and (c.isalnum() or c in ("_", "-")) for c in head) and any(c.isdigit() for c in head):
         return head
     return None
 

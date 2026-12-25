@@ -12,6 +12,7 @@ from urllib.parse import unquote
 from downloader.periodicals_translit import transliterate_periodical
 
 CLOUDFRONT_BASE = "https://d2pqb2rl3mcws3.cloudfront.net"
+RESEARCH_PAPERS_S3_BASE = "https://s3.us-east-1.amazonaws.com/rmrldl.in"
 
 _ID_BOOK_RE = re.compile(r'"Id_book"\s*:\s*(\d+)')
 _ASSEMBLY_ID_RE = re.compile(r'"ID"\s*:\s*"([^"]+)"')
@@ -54,6 +55,7 @@ class CollectionKind(str, Enum):
     COLONIAL_RECORDS = "colonial-records"
     MADRAS_ASSEMBLY_DEBATES = "madras-assembly-debates"
     PERIODICALS = "periodicals"
+    RESEARCH_PAPERS = "research-papers"
 
     def catalog_url(self, page: int) -> str:
         if self == CollectionKind.BOOKS:
@@ -62,6 +64,8 @@ class CollectionKind(str, Enum):
             return f"https://rmrl.in/en/dl/official-publications/colonial-records?page={page}"
         if self == CollectionKind.MADRAS_ASSEMBLY_DEBATES:
             return f"https://rmrl.in/en/dl/official-publications/madras-assembly-debates?page={page}"
+        if self == CollectionKind.RESEARCH_PAPERS:
+            return "https://rmrl.in/en/dl/research-papers"
         return "https://rmrl.in/en/dl/periodicals"
 
     def router_state_tree(self) -> str:
@@ -71,7 +75,7 @@ class CollectionKind(str, Enum):
             CollectionKind.MADRAS_ASSEMBLY_DEBATES: "%5B%22%22%2C%7B%22children%22%3A%5B%5B%22locale%22%2C%22en%22%2C%22d%22%5D%2C%7B%22children%22%3A%5B%22dl%22%2C%7B%22children%22%3A%5B%22official-publications%22%2C%7B%22children%22%3A%5B%22madras-assembly-debates%22%2C%7B%22children%22%3A%5B%22__PAGE__%22%2C%7B%7D%5D%7D%5D%7D%5D%7D%5D%7D%2Cnull%2Cnull%2Ctrue%5D",
             CollectionKind.PERIODICALS: "%5B%22%22%2C%7B%22children%22%3A%5B%5B%22locale%22%2C%22en%22%2C%22d%22%5D%2C%7B%22children%22%3A%5B%22dl%22%2C%7B%22children%22%3A%5B%22periodicals%22%2C%7B%22children%22%3A%5B%22__PAGE__%22%2C%7B%7D%5D%7D%5D%7D%5D%7D%2Cnull%2Cnull%2Ctrue%5D",
         }
-        return trees[self]
+        return trees.get(self, "")
 
     def default_end_page(self) -> int:
         return {
@@ -79,7 +83,13 @@ class CollectionKind(str, Enum):
             CollectionKind.COLONIAL_RECORDS: 15,
             CollectionKind.MADRAS_ASSEMBLY_DEBATES: 52,
             CollectionKind.PERIODICALS: 1,
+            CollectionKind.RESEARCH_PAPERS: 1,
         }[self]
+
+    def asset_base_url(self) -> str:
+        if self == CollectionKind.RESEARCH_PAPERS:
+            return RESEARCH_PAPERS_S3_BASE
+        return CLOUDFRONT_BASE
 
     def cloudfront_asset_path(self, book_id: str) -> str:
         if self == CollectionKind.BOOKS:
@@ -88,6 +98,8 @@ class CollectionKind(str, Enum):
             return f"OP/{book_id}"
         if self == CollectionKind.MADRAS_ASSEMBLY_DEBATES:
             return f"OP/Assembly/{book_id}"
+        if self == CollectionKind.RESEARCH_PAPERS:
+            return book_id
         return f"Periodicals/{book_id}"
 
     def heartbeat_url(self) -> str:
@@ -96,6 +108,7 @@ class CollectionKind(str, Enum):
             CollectionKind.COLONIAL_RECORDS: f"{CLOUDFRONT_BASE}/OP/31763/files/page/1.png",
             CollectionKind.MADRAS_ASSEMBLY_DEBATES: f"{CLOUDFRONT_BASE}/OP/Assembly/121569_19380301/files/page/1.png",
             CollectionKind.PERIODICALS: f"{CLOUDFRONT_BASE}/Periodicals/115836_194803_001_003/files/page/1.png",
+            CollectionKind.RESEARCH_PAPERS: f"{RESEARCH_PAPERS_S3_BASE}/RP/IM/Dravidian%20Parallels%20in%20Proto%20Indian%20Script_1970/files/page/1.png",
         }[self]
 
     def collection_tag(self) -> str | None:
@@ -104,6 +117,7 @@ class CollectionKind(str, Enum):
             CollectionKind.COLONIAL_RECORDS: "rmrl-publication-colonial-record",
             CollectionKind.MADRAS_ASSEMBLY_DEBATES: "rmrl-publication-madras-assembly",
             CollectionKind.PERIODICALS: "rmrl-periodical",
+            CollectionKind.RESEARCH_PAPERS: "rmrl-research-paper",
         }[self]
 
     def ia_identifier(self, order_index: int) -> str | None:
@@ -363,7 +377,7 @@ def parse_catalog_rsc_for(collection: CollectionKind, raw_text: str) -> list[Boo
     return books
 
 
-def _urls_from_pages_array(asset_path: str, pages: list[Any]) -> list[str]:
+def _urls_from_pages_array(asset_path: str, pages: list[Any], base_url: str = CLOUDFRONT_BASE) -> list[str]:
     urls: list[str] = []
     for p in pages:
         rel: str | None = None
@@ -378,12 +392,12 @@ def _urls_from_pages_array(asset_path: str, pages: list[Any]) -> list[str]:
         if rel:
             clean = rel.replace("files/thumb/", "files/page/").lstrip("/")
             if clean:
-                urls.append(f"{CLOUDFRONT_BASE}/{asset_path}/{clean}")
+                urls.append(f"{base_url}/{asset_path}/{clean}")
     return urls
 
 
-def parse_config_js(asset_path: str, js_text: str) -> list[str]:
-    """Parse CloudFront `config.js` into ordered high-resolution page image URLs (Formats A–E)."""
+def parse_config_js(asset_path: str, js_text: str, base_url: str = CLOUDFRONT_BASE) -> list[str]:
+    """Parse CloudFront/S3 `config.js` into ordered high-resolution page image URLs (Formats A–E)."""
     # Format A: var htmlConfig = { ... "fliphtml5_pages": [...] }
     if "htmlConfig" in js_text:
         start = js_text.find("{")
@@ -392,7 +406,7 @@ def parse_config_js(asset_path: str, js_text: str) -> list[str]:
             try:
                 obj = json.loads(js_text[start : end + 1])
                 if isinstance(obj, dict) and isinstance(obj.get("fliphtml5_pages"), list):
-                    urls = _urls_from_pages_array(asset_path, obj["fliphtml5_pages"])
+                    urls = _urls_from_pages_array(asset_path, obj["fliphtml5_pages"], base_url)
                     if urls:
                         return urls
             except json.JSONDecodeError:
@@ -404,7 +418,7 @@ def parse_config_js(asset_path: str, js_text: str) -> list[str]:
         try:
             pages = json.loads(m.group(1))
             if isinstance(pages, list):
-                urls = _urls_from_pages_array(asset_path, pages)
+                urls = _urls_from_pages_array(asset_path, pages, base_url)
                 if urls:
                     return urls
         except json.JSONDecodeError:
@@ -416,7 +430,7 @@ def parse_config_js(asset_path: str, js_text: str) -> list[str]:
         try:
             pages = json.loads(m.group(1))
             if isinstance(pages, list):
-                urls = _urls_from_pages_array(asset_path, pages)
+                urls = _urls_from_pages_array(asset_path, pages, base_url)
                 if urls:
                     return urls
         except json.JSONDecodeError:
@@ -427,13 +441,56 @@ def parse_config_js(asset_path: str, js_text: str) -> list[str]:
     if m:
         count = int(m.group(1))
         if count > 0:
-            return [f"{CLOUDFRONT_BASE}/{asset_path}/files/page/{i}.png" for i in range(1, count + 1)]
+            return [f"{base_url}/{asset_path}/files/page/{i}.png" for i in range(1, count + 1)]
 
     # Format E: direct page index scan fallback
     max_p = 0
     for m in _DIRECT_PAGE_RE.finditer(js_text):
         max_p = max(max_p, int(m.group(1)))
     if max_p > 0:
-        return [f"{CLOUDFRONT_BASE}/{asset_path}/files/page/{i}.png" for i in range(1, max_p + 1)]
+        return [f"{base_url}/{asset_path}/files/page/{i}.png" for i in range(1, max_p + 1)]
 
     return []
+
+
+def parse_research_papers_html(html: str, sub_slug: str, s3_prefix: str, author: str) -> list[BookMeta]:
+    """Parse `/en/dl/research-papers/<sub_slug>` HTML into deduplicated `BookMeta` records.
+
+    Stores the S3 asset path (`<s3_prefix>/<raw_id>`) in `acc_no` and the final IA identifier
+    (`rmrl-research-<sub_slug>-01`..`N`) in `id`.
+    """
+    from html import unescape
+
+    pattern = re.compile(
+        rf'<a[^>]+href="/en/dl/research-papers/{re.escape(sub_slug)}/ebook\?id=([^"]*)"[^>]*>(.*?)</a>',
+        re.S,
+    )
+    out: list[BookMeta] = []
+    seen_ids: set[str] = set()
+    seq = 0
+    for m in pattern.finditer(html):
+        raw_id = unquote(unescape(m.group(1))).strip()
+        inner = unescape(re.sub(r"<[^>]+>", "", m.group(2)))
+        title = re.sub(r"\s+", " ", inner).strip()
+        if not raw_id or raw_id in seen_ids:
+            continue
+        seen_ids.add(raw_id)
+        seq += 1
+
+        year = ""
+        ym = re.search(r"\((\d{4})\)\s*$", title)
+        if ym:
+            year = ym.group(1)
+            title = title[: ym.start()].strip()
+
+        out.append(
+            BookMeta(
+                id=f"rmrl-research-{sub_slug}-{seq:02d}",
+                title=title,
+                author=author,
+                year=year,
+                acc_no=f"{s3_prefix}/{raw_id}",
+                subjects=["rmrl-research-paper", f"rmrl-research-{sub_slug}", author],
+            )
+        )
+    return out

@@ -112,7 +112,11 @@ def process_item_in_ram(item: dict) -> dict:
                     meta['xmp:CreateDate'] = f"{yr}-01-01T00:00:00Z"
                 meta['pdf:Producer'] = "Roja Muthiah Research Library (RMRL)"
                 meta['dc:description'] = str(item['description'])
-                meta['dc:publisher'] = [str(item['publisher'])]
+                pub_val = str(item.get('publisher') or '').strip()
+                if pub_val:
+                    meta['dc:publisher'] = [pub_val]
+                elif 'dc:publisher' in meta:
+                    del meta['dc:publisher']
                 meta['dc:subject'] = subjects
                 meta['dc:language'] = langs
                 meta['dc:identifier'] = str(item['ia_identifier'])
