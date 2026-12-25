@@ -5,9 +5,9 @@ Preserving the digital collections of the **Roja Muthiah Research Library (RMRL)
 - **Main Tamil Books preserved:** 14,191 (`231.42 GiB`, compressed losslessly and linearized)
 - **Official Publications preserved:** 1,324 volumes (`27.26 GB`: 286 Colonial Records + 1,038 Madras Assembly Debates)
 - **Tamil Periodicals preserved:** 13,576 / 13,577 issues across 77 publications (`166.01 GB` optimized PDFs, `337,330` catalog pages)
-- **Research Papers preserved:** 55 / 59 unique reachable papers (`222.58 MB` optimized PDFs, `1,147` pages: 38 Iravatham Mahadevan + 17 R. Balakrishnan; downloaded, verified & queued for IA upload)
+- **Research Papers preserved:** 55 / 59 unique reachable papers (`222.58 MB` optimized PDFs, `1,147` pages: 38 Iravatham Mahadevan + 17 R. Balakrishnan)
 - **Preservation standard:** Bit-for-bit lossless (zero lossy compression, pixel-verified, Fast Web View linearized)
-- **Destination:** [Roja Muthiah Research Library Collection](https://archive.org/details/roja-muthiah-research-library) on Internet Archive (`@KalvettuByte`, `29,091` items, `876.46 GiB` incl. derivatives)
+- **Destination:** [Roja Muthiah Research Library Collection](https://archive.org/details/roja-muthiah-research-library) on Internet Archive (`@KalvettuByte`, `29,146` items, `876.68 GiB` incl. derivatives)
 
 ---
 
@@ -216,14 +216,13 @@ Digitized scholarly research papers hosted under [rmrl.in/en/dl/research-papers]
 - **Source quirks documented & fixed:**
   - `3` Mahadevan entries have empty `?id=` on RMRL's site (*Inscriptions and Graffiti on Pottery from Pattanam (2006)*, *The Indus Fish Swam in the Great Bath (2011)*, *Dravidian Proof of the Indus Script via the Rig Veda (2014)*).
   - `rmrl-research-mahadevan-29`: RMRL's listing mislinked *"Aryan or Dravidian or Neither? (2002)"* to the 2006 *Muruku sign* PDF — verified page 1 visually and titled accurately as *A Note on the Muruku Sign of the Indus Script (2006)* (*IJDL Vol. XXXV No. 2, June 2006*).
-- **Status:** Downloaded, losslessly compressed, XMP/DocInfo metadata-embedded, Fast-Web-View linearized, and verified (`55/55 OK`). Upload to Archive.org queued (IA S3 returned temporary `503 Slow Down: total_tasks_queued exceeds global_limit`).
+- **Status:** Downloaded, losslessly compressed, XMP/DocInfo metadata-embedded, Fast-Web-View linearized, verified (`55/55 OK`), and **Completed & uploaded to Archive.org** (`@KalvettuByte`, `HTTP 200` on all 55 items).
 
 ---
 
 ## Roadmap (What's Next)
 
-- **Completed:** Uploaded **14,191 Main Tamil Books** (`231.42 GiB`), **1,324 Official Publications** (`27.26 GB`: `286` Colonial Records + `1,038` Madras Assembly Debates), and **13,576 Tamil Periodicals** (`166.01 GB` across `77` publications) to [`roja-muthiah-research-library`](https://archive.org/details/roja-muthiah-research-library) on Archive.org (`@KalvettuByte`).
-- **Ready for IA upload:** **55 Research Papers** (`222.58 MB`, `1,147` pages: `38` Iravatham Mahadevan + `17` R. Balakrishnan).
+- **Completed:** Uploaded **14,191 Main Tamil Books** (`231.42 GiB`), **1,324 Official Publications** (`27.26 GB`: `286` Colonial Records + `1,038` Madras Assembly Debates), **13,576 Tamil Periodicals** (`166.01 GB` across `77` publications), and **55 Research Papers** (`222.58 MB`, `1,147` pages: `38` Iravatham Mahadevan + `17` R. Balakrishnan) to Archive.org (`@KalvettuByte`, collection [`roja-muthiah-research-library`](https://archive.org/details/roja-muthiah-research-library)).
 - Inspect and archive remaining RMRL Digital Library tab (**Personal Collections**) using the same modular Python pipeline.
 
 ---
