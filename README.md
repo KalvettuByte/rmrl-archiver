@@ -6,8 +6,9 @@ Preserving the digital collections of the **Roja Muthiah Research Library (RMRL)
 - **Official Publications preserved:** 1,324 volumes (`27.26 GB`: 286 Colonial Records + 1,038 Madras Assembly Debates)
 - **Tamil Periodicals preserved:** 13,576 / 13,577 issues across 77 publications (`166.01 GB` optimized PDFs, `337,330` catalog pages)
 - **Research Papers preserved:** 55 / 59 unique reachable papers (`222.58 MB` optimized PDFs, `1,147` pages: 38 Iravatham Mahadevan + 17 R. Balakrishnan)
+- **Personal Archives preserved:** 629 / 672 items (`8.79 GiB` optimized PDFs: 9 Iravatham Mahadevan Notebooks + 63 Manivannan palm-leaf manuscripts + 557 Prof. Vasanthi Devi papers; uploading directly to `roja-muthiah-research-library`)
 - **Preservation standard:** Bit-for-bit lossless (zero lossy compression, pixel-verified, Fast Web View linearized)
-- **Destination:** [Roja Muthiah Research Library Collection](https://archive.org/details/roja-muthiah-research-library) on Internet Archive (`@KalvettuByte`, `29,146` items, `876.68 GiB` incl. derivatives)
+- **Destination:** [Roja Muthiah Research Library Collection](https://archive.org/details/roja-muthiah-research-library) on Internet Archive (`@KalvettuByte`, `29,146` live + `629` Personal Archives depositing directly into the collection)
 
 ---
 
@@ -220,10 +221,34 @@ Digitized scholarly research papers hosted under [rmrl.in/en/dl/research-papers]
 
 ---
 
+## Archived: Personal Archives
+
+Digitized personal archives hosted under [rmrl.in/en/dl/personal-archives](https://rmrl.in/en/dl/personal-archives), comprising **3 sub-collections** (**`629 / 672`** reachable items, **`8.79 GiB`** optimized PDFs):
+
+| Sub-Collection | Source URL | Preserved / Listed | Optimized Size | Pages | Languages | IA Identifier Pattern |
+| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
+| **Iravatham Mahadevan Notebooks** (*"Gnanodayam"*) | [personal-archives/mahadevan](https://rmrl.in/en/dl/personal-archives/mahadevan) | **9 / 9** *(Notebook #8 missing on RMRL)* | `3.11 GiB` | `3,247` | `eng; tam` | `rmrl-archive-mahadevan-notebook-01` … `10` |
+| **Asha Manivannan & Mani Manivannan Palm-Leaf Manuscripts** | [personal-archives/manivannan](https://rmrl.in/en/dl/personal-archives/manivannan) | **63 / 63** | `3.24 GiB` | — | `tam` (55), `tel` (2), `tam`/`tel`/`san` mixes (6) | `rmrl-archive-manivannan-01` … `63` |
+| **Prof. Vasanthi Devi Archive** (`7` folders) | [personal-archives/vasanthi-devi](https://rmrl.in/en/dl/personal-archives/vasanthi-devi) | **557 / 600** *(43 `403 AccessDenied` on RMRL CloudFront)* | `2.44 GiB` | `4,099` | `eng; tam` | `rmrl-archive-vasanthi-devi-<folder>-001` … |
+| **Total** | [rmrl.in/en/dl/personal-archives](https://rmrl.in/en/dl/personal-archives) | **629 / 672** (`93.6%`) | **`8.79 GiB`** | — | `tam`, `eng`, `tel`, `san` | Tag: `rmrl-personal-archive` |
+
+- **Holding Library (`contributor`):** `Roja Muthiah Research Library` on all items; `publisher` left blank.
+- **Creator attribution:**
+  - **Mahadevan Notebooks:** `creator` = `Iravatham Mahadevan`
+  - **Manivannan Manuscripts:** `creator` left blank (donors *Asha Manivannan & Mani Manivannan (2016)* credited in `description`). Opening, second, and closing leaves (`189` images) visually audited for scribes/dates/scripts (*Bundle 2* dated `1811`; *Bundle 26* lists *Agastya*; *Bundles 09, 17, 20, 36, 46, 47* language notes refined).
+  - **Vasanthi Devi Archive:** `creator` left blank for newspaper clippings/third-party papers.
+- **Source quirks documented & fixed:**
+  - Recovered **17** Vasanthi Devi items broken by RMRL URL bugs: **13** from naive `"Higher education"` → `"Higher_education"` replacement, **3** truncated at unencoded `&` (`%26`), and **1** lowercase folder mismatch (`Convocation_003`).
+  - Remaining **43** Vasanthi Devi items (modern late-1990s–2019 speeches, seminar notes, and newspaper clippings — no rare manuscripts) genuinely return S3/CloudFront `403 AccessDenied` in Chrome as well.
+- **Status:** All **`629 / 629`** PDFs losslessly compressed, XMP/DocInfo metadata-embedded, Fast-Web-View linearized, and verified (`0` errors). Uploading directly into [`roja-muthiah-research-library`](https://archive.org/details/roja-muthiah-research-library) (no `opensource`).
+
+---
+
 ## Roadmap (What's Next)
 
 - **Completed:** Uploaded **14,191 Main Tamil Books** (`231.42 GiB`), **1,324 Official Publications** (`27.26 GB`: `286` Colonial Records + `1,038` Madras Assembly Debates), **13,576 Tamil Periodicals** (`166.01 GB` across `77` publications), and **55 Research Papers** (`222.58 MB`, `1,147` pages: `38` Iravatham Mahadevan + `17` R. Balakrishnan) to Archive.org (`@KalvettuByte`, collection [`roja-muthiah-research-library`](https://archive.org/details/roja-muthiah-research-library)).
-- Inspect and archive remaining RMRL Digital Library tab (**Personal Collections**) using the same modular Python pipeline.
+- **Uploading directly to `roja-muthiah-research-library`:** **629 Personal Archives** items (`8.79 GiB`: `9` Mahadevan Notebooks + `63` Manivannan Manuscripts + `557` Vasanthi Devi papers).
+- **Remaining RMRL tab:** `/en/dl/videos` (`31` Prof. Susan Seizer Tamil Special Drama videos + R. Balakrishnan speeches). `/en/dl/gateway` is a directory of 7 external links only.
 
 ---
 
@@ -303,6 +328,7 @@ Every volume is deposited on the **Internet Archive** with standardized Dublin C
   - Madras Assembly Debates: `rmrl-publication-madras-assembly-000001` … `001039`
   - Tamil Periodicals: `rmrl-periodical-[000001]-[english-slug-vol-date]`
   - Research Papers: `rmrl-research-mahadevan-01` … `38`, `rmrl-research-balakrishnan-01` … `17`
+  - Personal Archives: `rmrl-archive-mahadevan-notebook-01` … `10`, `rmrl-archive-manivannan-01` … `63`, `rmrl-archive-vasanthi-devi-<folder>-001` …
 - **Remote Filename:** Sanitized title constrained to $\le 200$ UTF-8 bytes
 - **Source / Scanner / Sponsor:** `https://rmrl.in` / `RMRL Digitization / Preserved by KalvettuByte` / `KalvettuByte`
 
