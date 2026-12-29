@@ -7,7 +7,7 @@
 [![Internet Archive](https://img.shields.io/badge/Internet%20Archive-29%2C775%20Items-1e3a8a?style=flat-square&logo=internetarchive&logoColor=white)](https://archive.org/details/roja-muthiah-research-library)
 [![Preservation](https://img.shields.io/badge/Quality-Bit--for--Bit%20Lossless-0f766e?style=flat-square)](#archival-pipeline)
 [![Optimized PDFs](https://img.shields.io/badge/PDF%20Payload-~433%20GiB-334155?style=flat-square)](#archive-at-a-glance)
-[![Videos](https://img.shields.io/badge/Videos%20Queued-103%20(%7E117%20GiB)-b45309?style=flat-square)](#video-archive-queued)
+[![Status](https://img.shields.io/badge/Status-Complete-15803d?style=flat-square)](#archive-at-a-glance)
 
 [Browse Collection](https://archive.org/details/roja-muthiah-research-library) · [Archive Overview](#archive-at-a-glance) · [Pipeline](#archival-pipeline) · [Quickstart](#quickstart) · [Disclaimer](#disclaimer)
 
@@ -26,8 +26,9 @@ All preserved volumes are deposited on the Internet Archive inside the dedicated
 | [**Tamil Periodicals**](#periodicals) *(77 publications)* | **`13,576 / 13,577`** | `166.01 GB` | `1863` – `2024` | ✅ Live |
 | [**Research Papers**](#research-papers) *(IM + BK)* | **`55 / 59`** | `222.58 MB` | `1970` – `2018` | ✅ Live |
 | [**Personal Archives**](#personal-archives) *(IM + Manivannan + VD)* | **`629 / 672`** | `8.79 GiB` | `1811` – `2019` | ✅ Live |
-| [**Video Archive**](#video-archive-queued) *(YouTube embeds)* | `103 / 103` probed | `~117.14 GiB` (`174.7 hrs`) | `1991` – present | 🕒 Queued |
-| **Total Archived (PDFs)** | **`29,775` items** | **`~433 GiB` optimized** | **1800s – 2024** | **✅ Complete** |
+| **Total Archived** | **`29,775` items** | **`~433 GiB` optimized** | **1800s – 2024** | **✅ Complete** |
+
+*(RMRL's `/en/dl/videos` tab embeds `103` YouTube-hosted videos and `/en/dl/gateway` links 7 external archives; both are out of scope for this PDF preservation archive.)*
 
 ---
 
@@ -217,20 +218,6 @@ flowchart LR
 
 ---
 
-### Video Archive (Queued)
-
-`103 / 103` YouTube-hosted videos under [rmrl.in/en/dl/videos](https://rmrl.in/en/dl/videos) (`0` dead/private, `H.264/avc1 + Opus`):
-
-| Sub-Collection | Count | Duration | Est. Size |
-| :--- | :---: | :---: | :---: |
-| **R. Balakrishnan — Keeladi 40** (`/videos/bk/keeladi40`) | `40` | `4.5 hrs` | `~1.52 GiB` |
-| **R. Balakrishnan — Sangam / Speeches** (`/videos/bk/ss`) | `32` | `62.6 hrs` | `~21.00 GiB` |
-| **Prof. Susan Seizer** *(Tamil Special Drama, 1991–1993)* | `31` | `107.7 hrs` | `~94.62 GiB` |
-
-*(Note: `/en/dl/gateway` is a directory of 7 external Tamil research links only.)*
-
----
-
 ## Codebase Structure
 
 ```text
@@ -292,7 +279,7 @@ python uploader/upload_to_ia_parallel.py --manifest ./ia_upload_manifest.json --
 <summary><b>Internet Archive Metadata Standard</b></summary>
 
 - **Collection:** [`roja-muthiah-research-library`](https://archive.org/details/roja-muthiah-research-library) (`patron-library-collection`)
-- **Format:** `texts` (PDFs) · `movies` (upcoming videos)
+- **Format:** `texts` (PDFs)
 - **Contributor:** `Roja Muthiah Research Library`
 - **Source / Scanner / Sponsor:** `https://rmrl.in` / `RMRL Digitization / Preserved by KalvettuByte` / `KalvettuByte`
 - **Identifier patterns:**
