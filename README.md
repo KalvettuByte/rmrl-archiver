@@ -6,9 +6,9 @@ Preserving the digital collections of the **Roja Muthiah Research Library (RMRL)
 - **Official Publications preserved:** 1,324 volumes (`27.26 GB`: 286 Colonial Records + 1,038 Madras Assembly Debates)
 - **Tamil Periodicals preserved:** 13,576 / 13,577 issues across 77 publications (`166.01 GB` optimized PDFs, `337,330` catalog pages)
 - **Research Papers preserved:** 55 / 59 unique reachable papers (`222.58 MB` optimized PDFs, `1,147` pages: 38 Iravatham Mahadevan + 17 R. Balakrishnan)
-- **Personal Archives preserved:** 629 / 672 items (`8.79 GiB` optimized PDFs: 9 Iravatham Mahadevan Notebooks + 63 Manivannan palm-leaf manuscripts + 557 Prof. Vasanthi Devi papers; uploading directly to `roja-muthiah-research-library`)
+- **Personal Archives preserved:** 629 / 672 items (`8.79 GiB` optimized PDFs: 9 Iravatham Mahadevan Notebooks + 63 Manivannan palm-leaf manuscripts + 557 Prof. Vasanthi Devi papers; uploaded directly to `roja-muthiah-research-library`)
 - **Preservation standard:** Bit-for-bit lossless (zero lossy compression, pixel-verified, Fast Web View linearized)
-- **Destination:** [Roja Muthiah Research Library Collection](https://archive.org/details/roja-muthiah-research-library) on Internet Archive (`@KalvettuByte`, `29,146` live + `629` Personal Archives depositing directly into the collection)
+- **Destination:** [Roja Muthiah Research Library Collection](https://archive.org/details/roja-muthiah-research-library) on Internet Archive (`@KalvettuByte`, `29,775` items total)
 
 ---
 
@@ -240,14 +240,13 @@ Digitized personal archives hosted under [rmrl.in/en/dl/personal-archives](https
 - **Source quirks documented & fixed:**
   - Recovered **17** Vasanthi Devi items broken by RMRL URL bugs: **13** from naive `"Higher education"` → `"Higher_education"` replacement, **3** truncated at unencoded `&` (`%26`), and **1** lowercase folder mismatch (`Convocation_003`).
   - Remaining **43** Vasanthi Devi items (modern late-1990s–2019 speeches, seminar notes, and newspaper clippings — no rare manuscripts) genuinely return S3/CloudFront `403 AccessDenied` in Chrome as well.
-- **Status:** All **`629 / 629`** PDFs losslessly compressed, XMP/DocInfo metadata-embedded, Fast-Web-View linearized, and verified (`0` errors). Uploading directly into [`roja-muthiah-research-library`](https://archive.org/details/roja-muthiah-research-library) (no `opensource`).
+- **Status:** All **`629 / 629`** PDFs losslessly compressed, XMP/DocInfo metadata-embedded, Fast-Web-View linearized, verified (`0` errors), and **Completed & uploaded directly to [`roja-muthiah-research-library`](https://archive.org/details/roja-muthiah-research-library)** (no `opensource`).
 
 ---
 
 ## Roadmap (What's Next)
 
-- **Completed:** Uploaded **14,191 Main Tamil Books** (`231.42 GiB`), **1,324 Official Publications** (`27.26 GB`: `286` Colonial Records + `1,038` Madras Assembly Debates), **13,576 Tamil Periodicals** (`166.01 GB` across `77` publications), and **55 Research Papers** (`222.58 MB`, `1,147` pages: `38` Iravatham Mahadevan + `17` R. Balakrishnan) to Archive.org (`@KalvettuByte`, collection [`roja-muthiah-research-library`](https://archive.org/details/roja-muthiah-research-library)).
-- **Uploading directly to `roja-muthiah-research-library`:** **629 Personal Archives** items (`8.79 GiB`: `9` Mahadevan Notebooks + `63` Manivannan Manuscripts + `557` Vasanthi Devi papers).
+- **Completed:** Uploaded **14,191 Main Tamil Books** (`231.42 GiB`), **1,324 Official Publications** (`27.26 GB`: `286` Colonial Records + `1,038` Madras Assembly Debates), **13,576 Tamil Periodicals** (`166.01 GB` across `77` publications), **55 Research Papers** (`222.58 MB`, `1,147` pages: `38` Iravatham Mahadevan + `17` R. Balakrishnan), and **629 Personal Archives** items (`8.79 GiB`: `9` Mahadevan Notebooks + `63` Manivannan Manuscripts + `557` Vasanthi Devi papers) to Archive.org (`@KalvettuByte`, collection [`roja-muthiah-research-library`](https://archive.org/details/roja-muthiah-research-library), **`29,775` items total**).
 - **Remaining RMRL tab:** `/en/dl/videos` (`31` Prof. Susan Seizer Tamil Special Drama videos + R. Balakrishnan speeches). `/en/dl/gateway` is a directory of 7 external links only.
 
 ---
