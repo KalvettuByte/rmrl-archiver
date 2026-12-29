@@ -34,7 +34,7 @@ All preserved volumes are deposited on the Internet Archive inside the dedicated
 
 ## Why This Exists
 
-The **Roja Muthiah Research Library (RMRL)** in Chennai stewards one of the richest collections of printed public-domain Tamil heritage on Earth — rare 19th-century printings, Siddha medical treatises, Sangam commentaries, early periodicals, Dravidian movement tracts, and regional histories.
+The **Roja Muthiah Research Library (RMRL)** in Chennai stewards one of the richest collections of printed public-domain Tamil heritage on Earth like rare 19th-century printings, Siddha medical treatises, Sangam commentaries, early periodicals, and regional histories.
 
 `rmrl.in` serves these volumes exclusively inside an in-browser JavaScript page viewer:
 - No option to download standalone PDFs.
