@@ -244,10 +244,10 @@ Digitized personal archives hosted under [rmrl.in/en/dl/personal-archives](https
 
 ---
 
-## Roadmap (What's Next)
+## Complete Archive Summary
 
-- **Completed:** Uploaded **14,191 Main Tamil Books** (`231.42 GiB`), **1,324 Official Publications** (`27.26 GB`: `286` Colonial Records + `1,038` Madras Assembly Debates), **13,576 Tamil Periodicals** (`166.01 GB` across `77` publications), **55 Research Papers** (`222.58 MB`, `1,147` pages: `38` Iravatham Mahadevan + `17` R. Balakrishnan), and **629 Personal Archives** items (`8.79 GiB`: `9` Mahadevan Notebooks + `63` Manivannan Manuscripts + `557` Vasanthi Devi papers) to Archive.org (`@KalvettuByte`, collection [`roja-muthiah-research-library`](https://archive.org/details/roja-muthiah-research-library), **`29,775` items total**).
-- **Remaining RMRL tab:** `/en/dl/videos` (`31` Prof. Susan Seizer Tamil Special Drama videos + R. Balakrishnan speeches). `/en/dl/gateway` is a directory of 7 external links only.
+- **Completed on Archive.org:** Uploaded **14,191 Main Tamil Books** (`231.42 GiB`), **1,324 Official Publications** (`27.26 GB`: `286` Colonial Records + `1,038` Madras Assembly Debates), **13,576 Tamil Periodicals** (`166.01 GB` across `77` publications), **55 Research Papers** (`222.58 MB`, `1,147` pages: `38` Iravatham Mahadevan + `17` R. Balakrishnan), and **629 Personal Archives** items (`8.79 GiB`: `9` Mahadevan Notebooks + `63` Manivannan Manuscripts + `557` Vasanthi Devi papers) to [`roja-muthiah-research-library`](https://archive.org/details/roja-muthiah-research-library) (`@KalvettuByte`, **`29,775` items total**).
+- **Video Archive:** `103` YouTube-hosted videos under `/en/dl/videos` (`31` Prof. Susan Seizer + `40` R. Balakrishnan Keeladi + `32` R. Balakrishnan Sangam/Speeches) — queued for `yt-dlp` archival. (`/en/dl/gateway` is a directory of 7 external links only.)
 
 ---
 
