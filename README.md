@@ -1,121 +1,111 @@
+<div align="center">
+
 # RMRL Archiver
 
-Preserving the digital collections of the **Roja Muthiah Research Library (RMRL)** into standalone, lossless, offline PDFs.
+**Lossless offline preservation of the Roja Muthiah Research Library (RMRL) digital collections**
 
-- **Main Tamil Books preserved:** 14,191 (`231.42 GiB`, compressed losslessly and linearized)
-- **Official Publications preserved:** 1,324 volumes (`27.26 GB`: 286 Colonial Records + 1,038 Madras Assembly Debates)
-- **Tamil Periodicals preserved:** 13,576 / 13,577 issues across 77 publications (`166.01 GB` optimized PDFs, `337,330` catalog pages)
-- **Research Papers preserved:** 55 / 59 unique reachable papers (`222.58 MB` optimized PDFs, `1,147` pages: 38 Iravatham Mahadevan + 17 R. Balakrishnan)
-- **Personal Archives preserved:** 629 / 672 items (`8.79 GiB` optimized PDFs: 9 Iravatham Mahadevan Notebooks + 63 Manivannan palm-leaf manuscripts + 557 Prof. Vasanthi Devi papers; uploaded directly to `roja-muthiah-research-library`)
-- **Preservation standard:** Bit-for-bit lossless (zero lossy compression, pixel-verified, Fast Web View linearized)
-- **Destination:** [Roja Muthiah Research Library Collection](https://archive.org/details/roja-muthiah-research-library) on Internet Archive (`@KalvettuByte`, `29,775` items total)
+[![Internet Archive](https://img.shields.io/badge/Internet%20Archive-29%2C775%20Items-1e3a8a?style=flat-square&logo=internetarchive&logoColor=white)](https://archive.org/details/roja-muthiah-research-library)
+[![Preservation](https://img.shields.io/badge/Quality-Bit--for--Bit%20Lossless-0f766e?style=flat-square)](#archival-pipeline)
+[![Optimized PDFs](https://img.shields.io/badge/PDF%20Payload-~433%20GiB-334155?style=flat-square)](#archive-at-a-glance)
+[![Videos](https://img.shields.io/badge/Videos%20Queued-103%20(%7E117%20GiB)-b45309?style=flat-square)](#video-archive-queued)
 
----
+[Browse Collection](https://archive.org/details/roja-muthiah-research-library) · [Archive Overview](#archive-at-a-glance) · [Pipeline](#archival-pipeline) · [Quickstart](#quickstart) · [Disclaimer](#disclaimer)
 
-## The Need
-
-The **Roja Muthiah Research Library (RMRL)** in Chennai holds one of the richest collections of printed public domain Tamil heritage anywhere on Earth: rare 19th-century printings, Siddha medical works, Sangam commentaries, early periodicals, Dravidian movement tracts, and regional historical treatises.
-
-The official website (`rmrl.in`) provides access strictly through an in-browser JavaScript page viewer:
-- There is no option to download complete PDFs.
-- Documents cannot be read offline on tablets/iPad or e-readers like kindle/kobo.
-- Long-term access remains dependent on active hosting infrastructure and network stability.
-
-This pipeline was developed to download the full public collection and package it into standardized, high-performance archival PDFs suitable for researchers, epigraphists, and general readers.
-
-> **Dedicated Archive.org Collection (`roja-muthiah-research-library`):** Archive.org staff curator Jeff Kaplan created the dedicated [Roja Muthiah Research Library](https://archive.org/details/roja-muthiah-research-library) collection (`patron-library-collection`) on December 24, 2026 to unify all **29,091** uploaded items (14,191 Tamil books, 286 Colonial Records, 1,038 Madras Assembly Debates, and 13,576 Tamil Periodicals). An older institutional [RojaMuthiah](https://archive.org/details/RojaMuthiah) collection (`1,965` items) also exists separately on Archive.org.
-
-NOTE: Updates to rmrl.in website may cause change in structure of website thus making this pipeline outdated. Kindly check the website for latest web structure.
+</div>
 
 ---
 
-## How It Works (The Archival Pipeline)
+## Archive at a Glance
 
-The workflow is divided into six modular stages, moving from catalog discovery to storage verification.
+All preserved volumes are deposited on the Internet Archive inside the dedicated [**Roja Muthiah Research Library**](https://archive.org/details/roja-muthiah-research-library) collection (`patron-library-collection`, `@KalvettuByte`), unified by staff curator Jeff Kaplan on December 24, 2026 *(an older institutional [RojaMuthiah](https://archive.org/details/RojaMuthiah) collection of `1,965` items also exists separately)*.
 
-### 1. Catalog Extraction & Image Ingestion 
-Rather than relying on browser automation, `downloader/download_rmrl.py` queries the Next.js React Server Components stream using internal routing headers. This pulls structured JSON manifests for every catalog volume directly from the server. High-resolution page scans are retrieved from the CloudFront CDN using a pooled HTTP session with automatic retries and exponential backoff. Raw image byte streams are then wrapped directly into PDF containers without any decoding or re-compression of the original images (`compressor/pdf_engine.py` with `img2pdf` + `pikepdf`). Issues that omit `config.js` on CloudFront are recovered via `standalone/recover_periodicals_no_manifest.py`.
-
-### 2. Lossless Optimization and Compression
-`compressor/compress_pdfs.py` (backed by `compressor/pdf_engine.py`, strictly read-only on `raw/` so source scans are never deleted) optimizes eligible image streams in parallel across worker processes while verifying pixel-for-pixel equality against the original buffers:
-- `Gray8` (<256 shades) and `RGB8` (<=256 colors) scans are packed into dense indexed palettes (`numpy` LUT + `Indexed`/`DeviceRGB`) and checked pixel-for-byte against the original image buffer.
-- `Indexed` and continuous-tone images are compressed using PNG `NoFilter` / `Adaptive` spatial prediction (`Predictor 15`) at deflate level 7.
-- Loose dictionary objects and cross-reference tables are compressed using DEFLATE object streams.
-Any file or image stream that does not shrink retains its original bytes.
-
-### 3. Metadata Embedding & Fast Web View Linearization
-Books, official publications, and periodicals downloaded from the web viewer lack rich archival headers. `metadata/embed_metadata_batch.py` updates internal PDF headers across batches in RAM (and supports `--linearize --stream` for single-pass overlapped SSD streaming + Fast Web View):
-- Document Info dictionaries (`/Title`, `/Author`, `/Subject`) and Adobe XMP Dublin Core streams (`dc:title`, `dc:creator`, `dc:date`, `dc:language`, `dc:subject`, `dc:identifier`, `dc:description`) are injected with RMRL catalog attribution.
-- For Periodicals, all 77 Tamil titles are mapped via `downloader/periodicals_translit.py`.
-
-### 4. Standalone Linearization
-`linearize/linearize_pdfs.py` can also run as a standalone post-processing stage (`pikepdf` with `recompress_flate=False`, `linearize=True`, and object stream compaction, `--in-place` supported), ensuring every final PDF supports immediate first-page streaming over web connections without altering any compressed image payload.
-
-### 5. Cloud Ingestion & S3 Synchronization 
-Files are uploaded concurrently to the Internet Archive using its S3-compatible endpoints (`upload_to_ia_parallel.py`). Filenames are sanitized and constrained in UTF-8 byte length while preserving full native titles, dates, call numbers, locations, and collection tags in Archive.org metadata.
-
-### 6. Archival Verification 
-Integrity checks run across the completed repository using `pikepdf`. The verifier checks that every PDF opens cleanly without syntax errors, matches original page counts, confirms Fast Web View (`is_linearized`), and audits pixel-for-pixel equality (`RGB`) against raw scans before pruning raw intermediates.
+| Collection | Preserved / Catalogued | Optimized Size | Date Span | Status |
+| :--- | :---: | :---: | :---: | :---: |
+| [**Main Tamil Books**](#main-tamil-books) | **`14,191 / 14,191`** | `231.42 GiB` | Early 1800s – late 1900s | ✅ Live |
+| [**Official Publications**](#official-publications) *(Colonial + Assembly)* | **`1,324 / 1,327`** | `27.26 GB` | `1869` – `1984` | ✅ Live |
+| [**Tamil Periodicals**](#periodicals) *(77 publications)* | **`13,576 / 13,577`** | `166.01 GB` | `1863` – `2024` | ✅ Live |
+| [**Research Papers**](#research-papers) *(IM + BK)* | **`55 / 59`** | `222.58 MB` | `1970` – `2018` | ✅ Live |
+| [**Personal Archives**](#personal-archives) *(IM + Manivannan + VD)* | **`629 / 672`** | `8.79 GiB` | `1811` – `2019` | ✅ Live |
+| [**Video Archive**](#video-archive-queued) *(YouTube embeds)* | `103 / 103` probed | `~117.14 GiB` (`174.7 hrs`) | `1991` – present | 🕒 Queued |
+| **Total Archived (PDFs)** | **`29,775` items** | **`~433 GiB` optimized** | **1800s – 2024** | **✅ Complete** |
 
 ---
 
-## Engineering, Verification Methodology, and AI Use Disclosure
+## Why This Exists
 
-The extraction and assembly pipeline was developed using Claude Opus 5.5 and Sonnet 5.5 for network inspection, architectural design, and project planning, alongside Google Antigravity with Gemini 3.8 Flash (High) for systems implementation, batch optimization, and verification. Every component of scraper logic, connection pooling, transliteration rules, and PDF assembly was manually reviewed, verified, and benchmarked in local sandbox environments before execution across the live library.
+The **Roja Muthiah Research Library (RMRL)** in Chennai stewards one of the richest collections of printed public-domain Tamil heritage on Earth — rare 19th-century printings, Siddha medical treatises, Sangam commentaries, early periodicals, Dravidian movement tracts, and regional histories.
+
+`rmrl.in` serves these volumes exclusively inside an in-browser JavaScript page viewer:
+- No option to download standalone PDFs.
+- No offline reading on tablets, iPads, or e-readers (Kindle / Kobo).
+- Long-term availability tied to active hosting infrastructure.
+
+This pipeline preserves the public collection as **bit-for-bit lossless, metadata-embedded, Fast-Web-View linearized PDFs** ready for scholars, epigraphists, and everyday readers.
+
+> **Note:** Changes to `rmrl.in`'s web structure may affect scraping routes. Always check the live site layout before re-running.
 
 ---
 
-## What has been archived: Main Tamil Books
+## Archival Pipeline
+
+```mermaid
+flowchart LR
+    A["1. Catalog & Ingest\n(Next.js RSC + CDN)"] --> B["2. Lossless Optimize\n(Palette / Predictor 15)"]
+    B --> C["3. Metadata + XMP\n(DocInfo + Dublin Core)"]
+    C --> D["4. Linearize\n(Fast Web View)"]
+    D --> E["5. Verify Parity\n(pikepdf + RGB audit)"]
+    E --> F["6. Archive.org S3\n(<= 200-byte keys)"]
+```
+
+| Stage | Module | What It Does |
+| :---: | :--- | :--- |
+| **1** | `downloader/download_rmrl.py` | Queries Next.js React Server Components streams directly (no browser automation), fetches CloudFront page scans with pooled retries/backoff, and wraps raw streams losslessly via `img2pdf` + `pikepdf`. Missing `config.js` issues are recovered with `standalone/recover_periodicals_no_manifest.py`. |
+| **2** | `compressor/compress_pdfs.py` | Strictly read-only on `raw/`. Packs `Gray8` (<256 shades) and `RGB8` (≤256 colors) into indexed LUT palettes with **pixel-for-pixel equality checks**, applies PNG `NoFilter` / `Adaptive` (`Predictor 15`, deflate level 7), and compresses object streams. Streams that don't shrink keep original bytes. |
+| **3** | `metadata/embed_metadata_batch.py` | Injects PDF DocInfo (`/Title`, `/Author`, `/Subject`) and Adobe XMP Dublin Core streams (`dc:title`, `dc:creator`, `dc:date`, `dc:language`, `dc:subject`, `dc:identifier`, `dc:description`) in RAM (`--linearize --stream` supported). Maps all 77 Tamil periodical titles via `downloader/periodicals_translit.py`. |
+| **4** | `linearize/linearize_pdfs.py` | Standalone Fast Web View linearizer (`pikepdf`, `recompress_flate=False`, `--in-place` supported) for instant first-page web streaming without altering image payloads. |
+| **5** | `verification/verify_rmrl_final.py` | Verifies syntax integrity, exact page-count parity against `raw/`, `is_linearized`, and RGB pixel equality before any raw intermediates are pruned. |
+| **6** | `uploader/upload_to_ia_parallel.py` | Multi-threaded S3-compatible uploader to Internet Archive with UTF-8 filename clamping (≤200 bytes) and complete native metadata preservation. |
+
+---
+
+## Collection Details
+
+### Main Tamil Books
 
 | Metric | Details |
 | :--- | :--- |
-| **Source URL** | [rmrl.in/en/dl/books](https://rmrl.in/en/dl/books) |
-| **Total Volumes** | 14,191 books (100% complete, verified against catalog census) |
-| **Total Payload** | 231.42 GiB |
-| **Date Range** | Early 1800s to late 20th century |
-| **Language** | Tamil (`tam`) / Bilingual English |
-| **Full Bilingual Naming** | `[Catalog_ID] - [Tanglish_Author] - [Tanglish_Title] ([Tamil_Author] - [Tamil_Title]) ([Year]).pdf` |
-| **S3 File Key Ceiling** | Dynamically constrained to $\le 200$ bytes (prevents S3 key-split errors with 3-byte UTF-8 Tamil) |
-| **IA Item Identifier** | `rmrl_[Catalog_ID]_[Year]` (e.g. `rmrl_00001_1897`) |
-| **Archive.org Collection** | [`roja-muthiah-research-library`](https://archive.org/details/roja-muthiah-research-library) (`patron-library-collection`) |
+| **Source** | [rmrl.in/en/dl/books](https://rmrl.in/en/dl/books) |
+| **Volume Count & Size** | **`14,191` books** (100% census parity) · **`231.42 GiB`** |
+| **Date Range & Language** | Early 1800s – late 20th century · Tamil (`tam`) / Bilingual English |
+| **Naming Convention** | `[Catalog_ID] - [Tanglish_Author] - [Tanglish_Title] ([Tamil_Author] - [Tamil_Title]) ([Year]).pdf` |
+| **IA Identifier** | `rmrl_[Catalog_ID]_[Year]` (e.g. `rmrl_00001_1897`) · S3 key ceiling ≤ 200 UTF-8 bytes |
 
 ---
 
-## Archived: Official Publications
+### Official Publications
 
-Digitized official publications hosted under [rmrl.in/en/dl/official-publications](https://rmrl.in/en/dl/official-publications), comprising two sub-collections:
+| Sub-Collection | Source | Preserved / Catalog | Size | Date Span | IA Identifier |
+| :--- | :--- | :---: | :---: | :---: | :--- |
+| **Colonial Records** | [colonial-records](https://rmrl.in/en/dl/official-publications/colonial-records) | **286 / 288** *(2 missing on S3)* | `8.18 GB` | `1869` – `1984` | `rmrl-publication-colonial-record-000001` … `000288` |
+| **Madras Assembly Debates** | [madras-assembly-debates](https://rmrl.in/en/dl/official-publications/madras-assembly-debates) | **1,038 / 1,039** *(1 HTTP 403)* | `19.08 GB` | `1938-03-01` – `1969-03-22` | `rmrl-publication-madras-assembly-000001` … `001039` |
 
-| Sub-Collection | Source URL | Preserved / Catalog | Final Size | Date Span | IA Identifier & Tag |
-| :--- | :--- | :---: | :---: | :--- | :--- |
-| **Colonial Records** | [official-publications/colonial-records](https://rmrl.in/en/dl/official-publications/colonial-records) | **286 / 288** *(2 missing on RMRL S3)* | `8.18 GB` | **`1869` – `1984`** | `rmrl-publication-colonial-record-000001` … `000288` |
-| **Madras Legislative Assembly Debates** | [official-publications/madras-assembly-debates](https://rmrl.in/en/dl/official-publications/madras-assembly-debates) | **1,038 / 1,039** *(1 HTTP 403 on RMRL S3)* | `19.08 GB` | **`1938-03-01` – `1969-03-22`** | `rmrl-publication-madras-assembly-000001` … `001039` |
-
-- **Creator:** `Roja Muthiah Research Library`
-- **Languages:** `eng` + `tam` (`English, Tamil` on both Colonial Records and Madras Assembly Debates for safety)
-- **Archive.org Collection:** [`roja-muthiah-research-library`](https://archive.org/details/roja-muthiah-research-library) (`patron-library-collection`)
-- **Filename Standard:** Leading RMRL `?id=` first (`[Id_book] - [Title] ([Year]).pdf` for Colonial Records; `[ID] - [Volume] - [Title].pdf` for Assembly Debates)
-- **Archive.org Tags:** `rmrl-publication-colonial-record` and `rmrl-publication-madras-assembly`
+- **Creator:** `Roja Muthiah Research Library` · **Languages:** `eng` + `tam` · **Tags:** `rmrl-publication-colonial-record`, `rmrl-publication-madras-assembly`
+- **Filenames:** `[Id_book] - [Title] ([Year]).pdf` (Colonial Records) · `[ID] - [Volume] - [Title].pdf` (Assembly Debates)
 
 ---
 
-## Archived: Periodicals
-
-Digitized Tamil periodicals hosted under [rmrl.in/en/dl/periodicals](https://rmrl.in/en/dl/periodicals), spanning **`1863` – `2024`** across **77 publications**:
+### Periodicals
 
 | Metric | Details |
 | :--- | :--- |
-| **Source URL** | [rmrl.in/en/dl/periodicals](https://rmrl.in/en/dl/periodicals) |
-| **Preserved / Catalogued** | **13,576 / 13,577** issues (`337,330` total catalog pages; `185` `NO_MANIFEST` issues recovered via `standalone/recover_periodicals_no_manifest.py`, `1` issue `118352_19270127_004_024` has `HTTP 403` on page 12/14 on RMRL CloudFront) |
-| **Final Payload & Status** | **`166.01 GB`** optimized, metadata-embedded, Fast-Web-View linearized PDFs — **Completed & uploaded to Archive.org** (`@KalvettuByte`) |
-| **Contributor / Publisher** | `contributor`: `Roja Muthiah Research Library` (`63` titles with verified historical `publisher`, `14` cleared/blank, `0` individual editors in `creator`) |
-| **Languages** | `tam` + `eng` (`Tamil, English`) |
-| **PDF Filename (`ia_key`)** | `RMRL_Periodical_[RMRL_ID] - [Tamil_Name] ([English_Name]) - [Vol_Date].pdf` ($\le 200$ bytes UTF-8) |
-| **IA Display Title** | `RMRL_Periodical_[Tamil_Name] ([English_Name]) - [Vol_Date]` |
-| **IA Item Identifier** | `rmrl-periodical-[000001]-[english-slug-vol-date]` ($\le 100$ ASCII chars, e.g. `rmrl-periodical-000001-asoka-vol-1-no-3-mar-1948`) |
-| **Archive.org Collection & Tag** | [`roja-muthiah-research-library`](https://archive.org/details/roja-muthiah-research-library), tag `rmrl-periodical` |
+| **Source** | [rmrl.in/en/dl/periodicals](https://rmrl.in/en/dl/periodicals) (`1863` – `2024`, **77 publications**) |
+| **Preserved / Catalogued** | **`13,576 / 13,577`** issues (`337,330` pages; `185` `NO_MANIFEST` issues recovered; `1` issue `118352_19270127_004_024` has HTTP 403 on page 12/14) |
+| **Payload & Status** | **`166.01 GB`** optimized, linearized PDFs — **Completed & live** |
+| **Attribution** | `contributor`: `Roja Muthiah Research Library` · `63` titles with verified historical `publisher`, `14` blank, **`0` individual editors in `creator`** |
+| **Identifier & Tag** | `rmrl-periodical-[000001]-[english-slug-vol-date]` (e.g. `rmrl-periodical-000001-asoka-vol-1-no-3-mar-1948`) · Tag: `rmrl-periodical` |
 
 <details>
-<summary>Full Index of All 77 RMRL Periodicals (13,577 catalogued issues)</summary>
+<summary><b>Browse Full Index of All 77 RMRL Periodicals (13,577 catalogued issues)</b></summary>
 
 | # | Tamil Name | English Transliteration | Issues | Years |
 | :-: | :--- | :--- | :-: | :--- |
@@ -201,57 +191,47 @@ Digitized Tamil periodicals hosted under [rmrl.in/en/dl/periodicals](https://rmr
 
 ---
 
-## Archived: Research Papers
+### Research Papers
 
-Digitized scholarly research papers hosted under [rmrl.in/en/dl/research-papers](https://rmrl.in/en/dl/research-papers), spanning **`1970` – `2018`** across **2 author collections**:
+| Sub-Collection | Source | Preserved / Listed | Languages | IA Identifier |
+| :--- | :--- | :---: | :---: | :--- |
+| **Iravatham Mahadevan** | [mahadevan](https://rmrl.in/en/dl/research-papers/mahadevan) | **38 / 42** *(3 empty `?id=`, 1 dup)* | `eng` | `rmrl-research-mahadevan-01` … `38` |
+| **R. Balakrishnan** | [balakrishnan](https://rmrl.in/en/dl/research-papers/balakrishnan) | **17 / 17** | `eng` (14), `tam` (3) | `rmrl-research-balakrishnan-01` … `17` |
 
-| Sub-Collection | Source URL | Preserved / Listed | Raw → Optimized | Pages | Languages | IA Identifier Pattern |
+- **Payload:** `275.53 MB` → **`222.58 MB`** (`19.2%` saved, `1,147` pages) · **Tag:** `rmrl-research-paper` · **Publisher:** blank · **Contributor:** `Roja Muthiah Research Library`
+- **Source fixes:** Visually verified and renamed mislinked `rmrl-research-mahadevan-29` to *A Note on the Muruku Sign of the Indus Script (2006)* (*IJDL Vol. XXXV No. 2*).
+
+---
+
+### Personal Archives
+
+| Sub-Collection | Source | Preserved / Listed | Size | Pages | Languages | IA Identifier |
 | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| **Iravatham Mahadevan Papers** | [research-papers/mahadevan](https://rmrl.in/en/dl/research-papers/mahadevan) | **38 / 42** *(3 empty `?id=`, 1 duplicate mislink)* | — | — | `eng` | `rmrl-research-mahadevan-01` … `38` |
-| **R. Balakrishnan Papers** | [research-papers/balakrishnan](https://rmrl.in/en/dl/research-papers/balakrishnan) | **17 / 17** | — | — | `eng` (14), `tam` (3) | `rmrl-research-balakrishnan-01` … `17` |
-| **Total** | [rmrl.in/en/dl/research-papers](https://rmrl.in/en/dl/research-papers) | **55 / 59** | **`275.53 MB` → `222.58 MB`** (`19.2%` saved) | **`1,147`** | `eng`, `tam` | Tag: `rmrl-research-paper` |
+| **Iravatham Mahadevan Notebooks** (*"Gnanodayam"*) | [mahadevan](https://rmrl.in/en/dl/personal-archives/mahadevan) | **9 / 9** *(#8 missing on RMRL)* | `3.11 GiB` | `3,247` | `eng; tam` | `rmrl-archive-mahadevan-notebook-01` … `10` |
+| **Manivannan Palm-Leaf Manuscripts** | [manivannan](https://rmrl.in/en/dl/personal-archives/manivannan) | **63 / 63** | `3.24 GiB` | — | `tam`, `tel`, `san` mixes | `rmrl-archive-manivannan-01` … `63` |
+| **Prof. Vasanthi Devi Archive** *(7 folders)* | [vasanthi-devi](https://rmrl.in/en/dl/personal-archives/vasanthi-devi) | **557 / 600** *(43 `403` on RMRL CF)* | `2.44 GiB` | `4,099` | `eng; tam` | `rmrl-archive-vasanthi-devi-<folder>-001` … |
 
-- **Author (`creator`):** Exact scholar (`Iravatham Mahadevan` / `R. Balakrishnan`)
-- **Holding Library (`contributor`):** `Roja Muthiah Research Library`
-- **Publisher:** Left blank (omitted when not uniformly present in catalog)
-- **Source quirks documented & fixed:**
-  - `3` Mahadevan entries have empty `?id=` on RMRL's site (*Inscriptions and Graffiti on Pottery from Pattanam (2006)*, *The Indus Fish Swam in the Great Bath (2011)*, *Dravidian Proof of the Indus Script via the Rig Veda (2014)*).
-  - `rmrl-research-mahadevan-29`: RMRL's listing mislinked *"Aryan or Dravidian or Neither? (2002)"* to the 2006 *Muruku sign* PDF — verified page 1 visually and titled accurately as *A Note on the Muruku Sign of the Indus Script (2006)* (*IJDL Vol. XXXV No. 2, June 2006*).
-- **Status:** Downloaded, losslessly compressed, XMP/DocInfo metadata-embedded, Fast-Web-View linearized, verified (`55/55 OK`), and **Completed & uploaded to Archive.org** (`@KalvettuByte`, `HTTP 200` on all 55 items).
+- **Attribution:** `contributor`: `Roja Muthiah Research Library` · `publisher`: blank · `creator`: `Iravatham Mahadevan` on notebooks; blank on Manivannan (donors credited in `description` + `189`-leaf visual audit across all 63 bundles) and Vasanthi Devi clippings.
+- **Source fixes:** Recovered **17** broken Vasanthi Devi URLs (`13` `"Higher education"` → `"Higher_education"` mismatches, `3` truncated `&` IDs, `1` lowercase folder mismatch). Remaining `43` modern (1990s–2019) items return S3/CloudFront `403 AccessDenied` directly in Chrome.
+- **Status:** **Completed & live directly inside [`roja-muthiah-research-library`](https://archive.org/details/roja-muthiah-research-library)** (no `opensource`).
 
 ---
 
-## Archived: Personal Archives
+### Video Archive (Queued)
 
-Digitized personal archives hosted under [rmrl.in/en/dl/personal-archives](https://rmrl.in/en/dl/personal-archives), comprising **3 sub-collections** (**`629 / 672`** reachable items, **`8.79 GiB`** optimized PDFs):
+`103 / 103` YouTube-hosted videos under [rmrl.in/en/dl/videos](https://rmrl.in/en/dl/videos) (`0` dead/private, `H.264/avc1 + Opus`):
 
-| Sub-Collection | Source URL | Preserved / Listed | Optimized Size | Pages | Languages | IA Identifier Pattern |
-| :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| **Iravatham Mahadevan Notebooks** (*"Gnanodayam"*) | [personal-archives/mahadevan](https://rmrl.in/en/dl/personal-archives/mahadevan) | **9 / 9** *(Notebook #8 missing on RMRL)* | `3.11 GiB` | `3,247` | `eng; tam` | `rmrl-archive-mahadevan-notebook-01` … `10` |
-| **Asha Manivannan & Mani Manivannan Palm-Leaf Manuscripts** | [personal-archives/manivannan](https://rmrl.in/en/dl/personal-archives/manivannan) | **63 / 63** | `3.24 GiB` | — | `tam` (55), `tel` (2), `tam`/`tel`/`san` mixes (6) | `rmrl-archive-manivannan-01` … `63` |
-| **Prof. Vasanthi Devi Archive** (`7` folders) | [personal-archives/vasanthi-devi](https://rmrl.in/en/dl/personal-archives/vasanthi-devi) | **557 / 600** *(43 `403 AccessDenied` on RMRL CloudFront)* | `2.44 GiB` | `4,099` | `eng; tam` | `rmrl-archive-vasanthi-devi-<folder>-001` … |
-| **Total** | [rmrl.in/en/dl/personal-archives](https://rmrl.in/en/dl/personal-archives) | **629 / 672** (`93.6%`) | **`8.79 GiB`** | — | `tam`, `eng`, `tel`, `san` | Tag: `rmrl-personal-archive` |
+| Sub-Collection | Count | Duration | Est. Size |
+| :--- | :---: | :---: | :---: |
+| **R. Balakrishnan — Keeladi 40** (`/videos/bk/keeladi40`) | `40` | `4.5 hrs` | `~1.52 GiB` |
+| **R. Balakrishnan — Sangam / Speeches** (`/videos/bk/ss`) | `32` | `62.6 hrs` | `~21.00 GiB` |
+| **Prof. Susan Seizer** *(Tamil Special Drama, 1991–1993)* | `31` | `107.7 hrs` | `~94.62 GiB` |
 
-- **Holding Library (`contributor`):** `Roja Muthiah Research Library` on all items; `publisher` left blank.
-- **Creator attribution:**
-  - **Mahadevan Notebooks:** `creator` = `Iravatham Mahadevan`
-  - **Manivannan Manuscripts:** `creator` left blank (donors *Asha Manivannan & Mani Manivannan (2016)* credited in `description`). Opening, second, and closing leaves (`189` images) visually audited for scribes/dates/scripts (*Bundle 2* dated `1811`; *Bundle 26* lists *Agastya*; *Bundles 09, 17, 20, 36, 46, 47* language notes refined).
-  - **Vasanthi Devi Archive:** `creator` left blank for newspaper clippings/third-party papers.
-- **Source quirks documented & fixed:**
-  - Recovered **17** Vasanthi Devi items broken by RMRL URL bugs: **13** from naive `"Higher education"` → `"Higher_education"` replacement, **3** truncated at unencoded `&` (`%26`), and **1** lowercase folder mismatch (`Convocation_003`).
-  - Remaining **43** Vasanthi Devi items (modern late-1990s–2019 speeches, seminar notes, and newspaper clippings — no rare manuscripts) genuinely return S3/CloudFront `403 AccessDenied` in Chrome as well.
-- **Status:** All **`629 / 629`** PDFs losslessly compressed, XMP/DocInfo metadata-embedded, Fast-Web-View linearized, verified (`0` errors), and **Completed & uploaded directly to [`roja-muthiah-research-library`](https://archive.org/details/roja-muthiah-research-library)** (no `opensource`).
+*(Note: `/en/dl/gateway` is a directory of 7 external Tamil research links only.)*
 
 ---
 
-## Complete Archive Summary
-
-- **Completed on Archive.org:** Uploaded **14,191 Main Tamil Books** (`231.42 GiB`), **1,324 Official Publications** (`27.26 GB`: `286` Colonial Records + `1,038` Madras Assembly Debates), **13,576 Tamil Periodicals** (`166.01 GB` across `77` publications), **55 Research Papers** (`222.58 MB`, `1,147` pages: `38` Iravatham Mahadevan + `17` R. Balakrishnan), and **629 Personal Archives** items (`8.79 GiB`: `9` Mahadevan Notebooks + `63` Manivannan Manuscripts + `557` Vasanthi Devi papers) to [`roja-muthiah-research-library`](https://archive.org/details/roja-muthiah-research-library) (`@KalvettuByte`, **`29,775` items total**).
-- **Video Archive:** `103` YouTube-hosted videos under `/en/dl/videos` (`31` Prof. Susan Seizer + `40` R. Balakrishnan Keeladi + `32` R. Balakrishnan Sangam/Speeches) — queued for `yt-dlp` archival. (`/en/dl/gateway` is a directory of 7 external links only.)
-
----
-
-## Codebase Directory
+## Codebase Structure
 
 ```text
 rmrl-archiver/
@@ -259,14 +239,14 @@ rmrl-archiver/
 │   ├── download_rmrl.py                   # Concurrent downloader & lossless PDF assembler
 │   ├── catalog.py                         # Next.js RSC stream & CloudFront config.js parsers
 │   ├── naming.py                          # Filename sanitization & <= 200-byte S3 key clamping
-│   └── periodicals_translit.py            # 77-title Tamil-to-English transliteration & IA slug helpers
+│   └── periodicals_translit.py            # 77-title Tamil-to-English transliteration & IA slugs
 ├── compressor/
 │   ├── pdf_engine.py                      # Lossless PDF builder + Indexed/Predictor-15 optimizer
 │   └── compress_pdfs.py                   # Parallel read-only lossless PDF compressor
 ├── linearize/
-│   └── linearize_pdfs.py                  # Standalone Fast Web View linearizer (--in-place supported)
+│   └── linearize_pdfs.py                  # Standalone Fast Web View linearizer (--in-place)
 ├── metadata/
-│   ├── embed_metadata_batch.py            # In-memory/streaming DocInfo, XMP & --linearize injector
+│   ├── embed_metadata_batch.py            # In-memory/streaming DocInfo, XMP & --linearize
 │   ├── enrich_manifest.py                 # Manifest catalog enrichment utility
 │   └── sync_ia_metadata.py                # Dublin Core metadata updater for live items
 ├── uploader/
@@ -275,14 +255,11 @@ rmrl-archiver/
 │   ├── apply_ia_renames.py                # S3 safe key length (<= 200 bytes) remote renamer
 │   └── fetch_and_rename_ia.py             # Remote catalog metadata synchronizer
 ├── verification/
-│   └── verify_rmrl_final.py               # Whole-archive page parity and linearization verifier
+│   └── verify_rmrl_final.py               # Page-count parity and linearization verifier
 ├── standalone/
-│   └── recover_periodicals_no_manifest.py # Standalone recovery for NO_MANIFEST Periodicals issues
-├── old-archived/                          # Legacy Python v1 scripts (archived)
-│   ├── downloader/download_rmrl.py
-│   └── compression/{optimize_archive.py, lossless_compressor.py}
-├── requirements.txt                       # Project Python dependencies
-└── README.md                              # Public repository documentation
+│   └── recover_periodicals_no_manifest.py # Recovery for NO_MANIFEST Periodicals issues
+├── old-archived/                          # Legacy Python v1 scripts
+└── requirements.txt
 ```
 
 ---
@@ -293,18 +270,17 @@ rmrl-archiver/
 git clone https://github.com/KalvettuByte/rmrl-archiver.git
 cd rmrl-archiver
 
-# Create isolated Python environment
 python -m venv .venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
 # 1. Download (books | colonial-records | madras-assembly-debates | periodicals | research-papers)
 python downloader/download_rmrl.py --collection periodicals -o ./raw -s ./download_state.json --manifest-file ./ia_upload_manifest.json
 
-# 2. Lossless compress (source directory stays read-only)
+# 2. Lossless compress (source stays read-only)
 python compressor/compress_pdfs.py -i ./raw -o ./optimized -s ./optimization_state.json
 
-# 3. Embed metadata & 4. Linearize for Fast Web View (single-pass --linearize --stream or standalone)
+# 3. Embed metadata & 4. Linearize (single-pass --linearize --stream or standalone)
 python metadata/embed_metadata_batch.py -b ./optimized -m ./ia_upload_manifest.json -s ./metadata_embed_state.json --linearize --stream
 
 # 5. Verify & 6. Upload to Internet Archive
@@ -312,32 +288,32 @@ python verification/verify_rmrl_final.py --books-dir ./optimized --raw-dir ./raw
 python uploader/upload_to_ia_parallel.py --manifest ./ia_upload_manifest.json --data-dir ./optimized --workers 16
 ```
 
----
+<details>
+<summary><b>Internet Archive Metadata Standard</b></summary>
 
-## Internet Archive Deposit & Metadata Standard
-
-Every volume is deposited on the **Internet Archive** with standardized Dublin Core metadata:
-- **Collection:** [`roja-muthiah-research-library`](https://archive.org/details/roja-muthiah-research-library) (`patron-library-collection`, migrated from `opensource`)
-- **Format:** `texts`
-- **Contributor (Holding Library):** `Roja Muthiah Research Library`
-- **Languages:** `tam` (Main Tamil Books), `tam` + `eng` (Periodicals), `eng` + `tam` (Official Publications)
-- **Identifiers:**
-  - Main Tamil Books: `rmrl_[Catalog_ID]_[Year]` (e.g. `rmrl_00001_1897`)
+- **Collection:** [`roja-muthiah-research-library`](https://archive.org/details/roja-muthiah-research-library) (`patron-library-collection`)
+- **Format:** `texts` (PDFs) · `movies` (upcoming videos)
+- **Contributor:** `Roja Muthiah Research Library`
+- **Source / Scanner / Sponsor:** `https://rmrl.in` / `RMRL Digitization / Preserved by KalvettuByte` / `KalvettuByte`
+- **Identifier patterns:**
+  - Main Tamil Books: `rmrl_[Catalog_ID]_[Year]`
   - Colonial Records: `rmrl-publication-colonial-record-000001` … `000288`
   - Madras Assembly Debates: `rmrl-publication-madras-assembly-000001` … `001039`
   - Tamil Periodicals: `rmrl-periodical-[000001]-[english-slug-vol-date]`
   - Research Papers: `rmrl-research-mahadevan-01` … `38`, `rmrl-research-balakrishnan-01` … `17`
   - Personal Archives: `rmrl-archive-mahadevan-notebook-01` … `10`, `rmrl-archive-manivannan-01` … `63`, `rmrl-archive-vasanthi-devi-<folder>-001` …
-- **Remote Filename:** Sanitized title constrained to $\le 200$ UTF-8 bytes
-- **Source / Scanner / Sponsor:** `https://rmrl.in` / `RMRL Digitization / Preserved by KalvettuByte` / `KalvettuByte`
+- **Remote Filename Ceiling:** Sanitized title constrained to ≤ 200 UTF-8 bytes
+
+</details>
 
 ---
 
+## Engineering & AI Use Disclosure
+
+The extraction and assembly pipeline was developed using **Claude Opus 5.5 and Sonnet 5.5** for network inspection, architectural design, and planning, alongside **Google Antigravity with Gemini 3.8 Flash (High)** for systems implementation, batch optimization, and verification. All scraper logic, connection pooling, transliteration rules, and PDF assembly were manually reviewed, verified, and benchmarked before execution across the live library.
+
 ## Disclaimer
 
-This is an independent, non-commercial cultural preservation project conducted under the principles of digital archiving of cultural heritage.
+This is an independent, non-commercial cultural preservation project dedicated to safeguarding digital heritage. The vast majority of this archive consists of 19th- and early 20th-century rare printings, classical commentaries, and public-domain literature. RMRL performed the vital work of collecting and scanning these treasures; this pipeline ensures they remain open, durable, and readable offline for scholarly research and education.
 
-The vast majority of this historical collection consists of 19th-century and early 20th-century rare printings, out-of-print classical commentaries, and public-domain literature. RMRL performed the vital work of collecting and scanning these physical treasures. This pipeline ensures those digital scans remain open, immortal, and readable for non-commercial scholarly research, education, and offline reading.
-
-If you are an authorized representative of any specific modern title in this collection and wish for it to be removed, please open an issue or reach out to `kalvettubyte@gmail.com`, and the item will be promptly reviewed and unlisted.
-
+If you are an authorized representative of any specific modern title and wish for it to be removed, please open an issue or email `kalvettubyte@gmail.com` and it will be promptly reviewed and unlisted.
