@@ -297,7 +297,7 @@ python uploader/upload_to_ia_parallel.py --manifest ./ia_upload_manifest.json --
 
 ## Engineering & AI Use Disclosure
 
-The extraction and assembly pipeline was developed using **Claude Opus 5.5 and Sonnet 5.5** for network inspection, architectural design, and planning, alongside **Google Antigravity with Gemini 3.8 Flash (High)** for systems implementation, batch optimization, and verification. All scraper logic, connection pooling, transliteration rules, and PDF assembly were manually reviewed, verified, and benchmarked before execution across the live library.
+The extraction and assembly pipeline was developed using **Claude Opus 5.5 and Sonnet 5.5** in earlier stages and later Gemini Neon for network inspection, architectural design, and planning , alongside **Google Antigravity with Gemini 3.8 Flash (High)** in earlier stages and in later stages, Gemini Hydrogen and Helium models for planning for systems implementation, batch optimization, and verification. All scraper logic, connection pooling, transliteration rules, and PDF assembly were manually reviewed benchmarked before execution across the live library.
 
 ## Disclaimer
 
